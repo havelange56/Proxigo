@@ -1944,5 +1944,45 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <footer class="site-footer">Taskivoo · Les services de proximité en Belgique</footer>
+<script>
+(() => {
+ const client = window.proxiGoClient;
+ if (!client) return;
+ const section = document.createElement('section');
+ section.className = 'service'; section.style.cssText='max-width:650px;margin:20px auto;text-align:center'; section.hidden=true;
+ section.innerHTML = `<h2>Mes abonnements</h2><div class="plans"></div><p role="status"></p>`;
+ document.getElementById('bloc-connexion').after(section);
+ const plans=section.querySelector('.plans'), info=section.querySelector('[role="status"]');
+ let version=0;
+ client.auth.onAuthStateChange((_event,session)=>{
+ const v=++version; section.hidden=true; plans.replaceChildren(); info.textContent='';
+ if(!session)return;
+ setTimeout(async()=>{
+ const {data,error}=await client.from('profiles').select('account_type').eq('id',session.user.id).single();
+ if(v!==version||error||!data)return;
+ if(data.account_type!=='client')return;
+ section.hidden=false;
+ for(const [code,label] of [['client_plus_quarterly','Client Plus — 39,99 € TVAC / trimestre'],['client_plus_annual','Client Plus — 99,99 € TVAC / an']]){
+ const b=document.createElement('button'); b.type='button'; b.className='button'; b.textContent=label; plans.append(b);
+ b.onclick=async()=>{
+ if(v!==version)return;
+ const buttons=plans.querySelectorAll('button'); buttons.forEach(x=>x.disabled=true); info.textContent='Ouverture de Stripe…';
+ try{
+ const {data:auth,error:authError}=await client.auth.getSession();
+ if(authError||!auth.session||auth.session.user.id!==session.user.id)throw new Error('Reconnecte-toi.');
+ const {data,error}=await client.functions.invoke('stripe-checkout',{body:{plan_code:code},headers:{Authorization:'Bearer '+auth.session.access_token}});
+ if(v!==version)return;
+ if(error){let message=error.message; try{const body=await error.context.json(); if(typeof body.error==='string')message=body.error;}catch{} throw new Error(message);}
+ const url=new URL(data?.url || data?.checkout_url);
+ if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw new Error('Lien Stripe invalide.');
+ window.location.assign(url.href);
+ }catch(e){if(v===version)info.textContent='Abonnement : '+e.message;}
+ finally{if(v===version)buttons.forEach(x=>x.disabled=false);}
+ };
+ }
+ },0);
+ });
+})();
+</script>
 </body>
 </html>
