@@ -1962,6 +1962,26 @@ document.addEventListener('DOMContentLoaded', () => {
  if(v!==version||error||!data)return;
  if(data.account_type!=='client')return;
  section.hidden=false;
+ const labels={client_plus_quarterly:'Client Plus trimestriel',client_plus_annual:'Client Plus annuel'};
+ async function verifierAbonnement(){
+   const {data,error}=await client.from('subscriptions').select('plan_code,status,period_start,period_end').eq('user_id',session.user.id).in('plan_code',Object.keys(labels));
+   if(error)throw error;
+   const now=Date.now();
+   return data.find(r=>['active','trialing','past_due','unpaid','incomplete','paused'].includes(r.status)) || data.find(r=>r.status==='pending' && Date.parse(r.period_end)>now);
+ }
+ function afficherAbonnement(r){
+   plans.replaceChildren();
+   const actif=['active','trialing'].includes(r.status)&&Date.parse(r.period_start)<=Date.now()&&Date.parse(r.period_end)>Date.now();
+   info.textContent=labels[r.plan_code]+(actif?' — Abonnement actif jusqu’au '+new Date(r.period_end).toLocaleDateString('fr-BE'):' — Abonnement existant : vérification nécessaire.');
+ }
+ info.textContent='Vérification de ton abonnement…';
+ try{
+   const existant=await verifierAbonnement();
+   if(v!==version)return;
+   if(existant){afficherAbonnement(existant);return;}
+   info.textContent='Client Standard — aucun abonnement Plus actif.';
+ }catch(e){if(v===version)info.textContent='Impossible de vérifier ton abonnement. Recharge la page.';return;}
+ let redirection=false;
  for(const [code,label] of [['client_plus_quarterly','Client Plus — 39,99 € TVAC / trimestre'],['client_plus_annual','Client Plus — 99,99 € TVAC / an']]){
  const b=document.createElement('button'); b.type='button'; b.className='button'; b.textContent=label; plans.append(b);
  b.onclick=async()=>{
@@ -1970,14 +1990,17 @@ document.addEventListener('DOMContentLoaded', () => {
  try{
  const {data:auth,error:authError}=await client.auth.getSession();
  if(authError||!auth.session||auth.session.user.id!==session.user.id)throw new Error('Reconnecte-toi.');
+ const existant=await verifierAbonnement();
+ if(v!==version)return;
+ if(existant){afficherAbonnement(existant);return;}
  const {data,error}=await client.functions.invoke('stripe-checkout',{body:{plan_code:code},headers:{Authorization:'Bearer '+auth.session.access_token}});
  if(v!==version)return;
  if(error){let message=error.message; try{const body=await error.context.json(); if(typeof body.error==='string')message=body.error;}catch{} throw new Error(message);}
  const url=new URL(data?.url || data?.checkout_url);
  if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw new Error('Lien Stripe invalide.');
- window.location.assign(url.href);
+ redirection=true; window.location.assign(url.href);
  }catch(e){if(v===version)info.textContent='Abonnement : '+e.message;}
- finally{if(v===version)buttons.forEach(x=>x.disabled=false);}
+ finally{if(v===version&&!redirection)buttons.forEach(x=>x.disabled=false);}
  };
  }
  },0);
