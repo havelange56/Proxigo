@@ -904,7 +904,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const {data, error} = await client
         .from('bookings')
-        .select('id,request_id,client_id,provider_id,status')
+        .select('id,request_id,client_id,provider_id,status,agreed_price')
         .or(`client_id.eq.${user},provider_id.eq.${user}`)
         .in('status', ['confirmed', 'completed']);
 
@@ -1007,6 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         zone.append(historique, formulaire);
         carte.append(titre, ouvrir, zone);
+        if (reservation.client_id === user && reservation.status === 'confirmed') window.taskivooPayment(carte,reservation.id,'standard',user,()=>operation===version && compte===user);
         liste.append(carte);
       }
     } catch (e) {
@@ -1530,7 +1531,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const {data, error} = await client
         .from('direct_bookings')
-        .select('id,service_title,hourly_rate,requested_date,message,status')
+        .select('id,service_title,hourly_rate,requested_date,message,status,pricing_type,estimated_hours,fixed_price,agreed_price,free_visit_requested,free_visit_confirmed,free_visit_date,quote_accepted_at')
         .eq(typeCompte === 'provider'
           ? 'provider_id' : 'client_id', utilisateur)
         .order('created_at', {ascending:false});
@@ -1568,6 +1569,7 @@ document.addEventListener('DOMContentLoaded', () => {
           || reservation.status;
 
         carte.append(nom, prix, date, texte, statut);
+        if (reservation.status === 'accepted') window.taskivooDirect(carte,reservation,typeCompte,utilisateur,()=>operation===version && compte===utilisateur,charger);
 
         function ajouterMessagerie() {
           if (carte.querySelector('.discussion-directe')) return;
@@ -1711,7 +1713,7 @@ document.addEventListener('DOMContentLoaded', () => {
           bloc.replaceChildren(form);
         }
         if (typeCompte === 'client' && reservation.status === 'completed') ajouterAvis();
-        if (typeCompte === 'client' && reservation.status === 'accepted') {
+        if (typeCompte === 'client' && reservation.status === 'accepted' && reservation.quote_accepted_at) {
           const terminer = document.createElement('button');
           terminer.type = 'button'; terminer.className = 'button'; terminer.textContent = 'Terminer la prestation';
           const info = document.createElement('p'); info.setAttribute('role','status');
@@ -2005,6 +2007,28 @@ document.addEventListener('DOMContentLoaded', () => {
  }
  },0);
  });
+})();
+</script>
+<script>
+(() => {
+const c=window.proxiGoClient;if(!c)return;
+const euro=n=>new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'}).format(Number(n));
+function el(tag,text,parent){const x=document.createElement(tag);if(text!=null)x.textContent=text;if(parent)parent.append(x);return x;}
+function button(parent,label,fn){const b=el('button',label,parent);b.type='button';b.className='button';b.onclick=fn;return b;}
+async function invoke(body,user){const {data:a,error:e}=await c.auth.getSession();if(e||a.session?.user.id!==user)throw Error('Reconnecte-toi.');const {data,error}=await c.functions.invoke('stripe-service-payment',{body,headers:{Authorization:'Bearer '+a.session.access_token}});if(error){let m=error.message;try{const j=await error.context.json();if(typeof j.error==='string')m=j.error;}catch{}throw Error(m);}return data;}
+window.taskivooPayment=(parent,id,type,user,valid)=>{
+ const box=el('div',null,parent);box.className='service';el('h4','Paiement de la prestation',box);el('p','Environnement de test — aucun paiement réel.',box);const info=el('p','',box);info.setAttribute('role','status');const details=el('div',null,box);const ok=()=>valid()&&box.isConnected;
+ const check=button(box,'Afficher le montant et le statut',async()=>{check.disabled=true;details.replaceChildren();info.textContent='Vérification…';try{const q=await invoke({booking_id:id,booking_type:type,action:'quote'},user);if(!ok())return;const labels={paid:'Paiement confirmé',processing:'Paiement en cours',refunded:'Remboursé',cancelled:'Annulé',failed:'Paiement échoué',pending:'En attente de paiement'};info.textContent=labels[q.status]||'Montant à vérifier';if(q.status==='paid'||q.status==='processing'||q.status==='refunded'||q.status==='cancelled')return;const fields=[['Prestation','service_amount'],['Frais de service','client_fee'],['Gestion HTVA','management_fee_ht'],['TVA sur gestion','management_fee_vat'],['Total à payer','client_total']];if(fields.some(([,k])=>q[k]==null||!Number.isFinite(Number(q[k]))))throw Error('Montant indisponible.');for(const [l,k] of fields)el('p',l+' : '+euro(q[k]),details);const cents=Math.round(Number(q.client_total)*100);if(cents<=0)throw Error('Montant invalide.');const pay=button(details,'Payer '+euro(q.client_total)+' (test)',async()=>{if(!ok()||pay.disabled)return;pay.disabled=true;check.disabled=true;try{const r=await invoke({booking_id:id,booking_type:type,action:'checkout',expected_total_cents:cents},user);if(!ok())return;const url=new URL(r.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('Lien Stripe invalide.');location.assign(url.href);}catch(e){if(ok()){info.textContent=e.message;pay.disabled=false;check.disabled=false;}}});}catch(e){if(ok())info.textContent=e.message;}finally{if(ok())check.disabled=false;}});
+};
+window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
+ const box=el('div',null,parent);box.className='service';el('h4','Visite et devis',box);const info=el('p','',box);info.setAttribute('role','status');
+ const act=async(name,args)=>{if(!valid()||!box.isConnected)return;const bs=box.querySelectorAll('button');bs.forEach(b=>b.disabled=true);try{const {data,error}=await c.rpc(name,args);if(error)throw error;if(data===false)throw Error('Action non confirmée.');if(valid())await reload();}catch(e){if(valid())info.textContent=e.message;}finally{bs.forEach(b=>b.disabled=false);}};
+ if(r.free_visit_requested){el('p',(r.free_visit_confirmed?'Visite gratuite confirmée : ':'Visite gratuite proposée : ')+new Date(r.free_visit_date).toLocaleString('fr-BE'),box);if(role==='client'&&!r.free_visit_confirmed&&!r.quote_accepted_at)button(box,'Confirmer la visite gratuite',()=>act('taskivoo_confirmer_visite',{p_booking_id:r.id,p_date:r.free_visit_date}));}
+ if(role==='provider'&&!r.free_visit_confirmed&&!r.quote_accepted_at){const f=el('form',null,box);f.innerHTML='<label>Date de visite gratuite<input type="datetime-local" required></label><button type="submit">Proposer la visite gratuite</button>';f.onsubmit=e=>{e.preventDefault();const d=new Date(f.querySelector('input').value);if(d.getTime()<=Date.now()){info.textContent='Choisis une date future.';return;}act('taskivoo_proposer_visite',{p_booking_id:r.id,p_date:d.toISOString()});};}
+ if(r.agreed_price!=null){el('p',(r.quote_accepted_at?'Devis accepté : ':'Devis proposé : ')+euro(r.agreed_price)+(r.pricing_type==='hourly'?' ('+r.estimated_hours+' h à '+euro(r.hourly_rate)+'/h)':' (forfait)'),box);if(role==='client'&&!r.quote_accepted_at)button(box,'Accepter le devis',()=>{if(confirm('Accepter le devis de '+euro(r.agreed_price)+' hors frais ?'))act('taskivoo_accepter_devis',{p_booking_id:r.id,p_amount:r.agreed_price,p_pricing_type:r.pricing_type,p_hourly_rate:r.pricing_type==='hourly'?r.hourly_rate:null,p_hours:r.pricing_type==='hourly'?r.estimated_hours:null});});}
+ if(role==='provider'&&!r.quote_accepted_at){const f=el('form',null,box);f.innerHTML='<label>Type de devis<select name="type"><option value="hourly">Horaire</option><option value="fixed">Forfait</option></select></label><label>Prix en euros<input name="price" type="number" min="0.01" step="0.01" required></label><label>Heures estimées<input name="hours" type="number" min="0.01" step="0.01" required></label><button type="submit">Proposer le devis</button>';const toggle=()=>{const h=f.elements.hours;h.required=f.elements.type.value==='hourly';h.parentElement.hidden=!h.required;};f.elements.type.onchange=toggle;toggle();f.onsubmit=e=>{e.preventDefault();act('taskivoo_proposer_devis',{p_booking_id:r.id,p_pricing_type:f.elements.type.value,p_price:Number(f.elements.price.value),p_hours:f.elements.type.value==='hourly'?Number(f.elements.hours.value):null});};}
+ if(role==='client'&&r.quote_accepted_at)window.taskivooPayment(box,r.id,'direct',user,valid);
+};
 })();
 </script>
 </body>
