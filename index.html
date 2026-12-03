@@ -2090,5 +2090,25 @@ window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
  btn.onclick=async()=>{const file=input.files[0],id=uid,v=version;if(!id||btn.disabled)return;const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file?.type];if(!file||!ext||file.size>5242880){msg.textContent='Choisis une image JPEG, PNG ou WebP de 5 Mo maximum.';return;}btn.disabled=true;msg.textContent='Envoi de la photo…';const path=id+'/'+crypto.randomUUID()+'.'+ext;let uploaded=false,saved=false;try{const {error}=await bucket.upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;uploaded=true;if(v!==version)throw Error('Session modifiée');const result=await c.from('profiles').update({avatar_url:path}).eq('id',id).eq('account_type','provider').select('id').single();if(result.error||!result.data)throw result.error||Error('Enregistrement non confirmé');saved=true;if(v!==version)return;const old=previous;previous=path;show(path);input.value='';msg.textContent='Photo enregistrée !';if(old&&old.startsWith(id+'/')&&old!==path)await bucket.remove([old]);}catch(e){if(uploaded&&!saved&&v===version)await bucket.remove([path]);if(v===version)msg.textContent='Impossible d’enregistrer la photo. '+(e.message||'Réessaie.');}finally{if(v===version)btn.disabled=false;}};
 })();
 </script>
+<script>
+(() => {
+ const c=window.proxiGoClient, anchor=document.getElementById('services'); if(!c||!anchor)return;
+ const section=document.createElement('section'); section.className='service'; section.id='taskivoo-annuaire';
+ section.innerHTML='<h2>Nos prestataires</h2><p>Découvrez les prestataires près de chez vous.</p><button type="button">Afficher les prestataires</button><p role="status"></p><div></div>';
+ anchor.before(section); const btn=section.querySelector('button'), msg=section.querySelector('[role=status]'), list=section.lastElementChild;
+ const add=(parent,tag,value)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;};
+ async function load(){btn.disabled=true;msg.textContent='Chargement…';list.replaceChildren();try{
+ const {data,error}=await c.from('taskivoo_public_profiles').select('id,full_name,city,provider_type,avatar_url,bio,specialties,service_radius_km,average_rating,review_count,completed_jobs').not('full_name','is',null).not('city','is',null).order('full_name').limit(100);if(error)throw error;
+ const rows=data.filter(p=>p.full_name?.trim()&&p.city?.trim());
+ for(const p of rows){const card=document.createElement('article');card.className='service';card.style.cssText='text-align:left;margin:12px 0;overflow-wrap:anywhere';
+ if(typeof p.avatar_url==='string'&&p.avatar_url.startsWith(p.id+'/')&&/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(p.avatar_url)){const img=document.createElement('img');img.alt='Photo de profil';img.loading='lazy';img.style.cssText='width:80px;height:80px;object-fit:cover;border-radius:50%';img.src=c.storage.from('taskivoo-avatars').getPublicUrl(p.avatar_url).data.publicUrl;img.onerror=()=>img.remove();card.append(img);}
+ add(card,'h3',p.full_name);add(card,'p',p.city+' · Rayon : '+(p.service_radius_km??20)+' km');add(card,'p',p.provider_type==='particulier'?'Particulier':'Professionnel');
+ const rating=Number(p.average_rating);const n=Number(p.review_count)||0;const stars=add(card,'p',n&&p.average_rating!=null&&rating>=1&&rating<=5?'★'.repeat(Math.round(rating))+'☆'.repeat(5-Math.round(rating))+' '+rating.toFixed(1)+'/5 · '+n+' avis':'Pas encore d’avis');stars.style.color='#946200';
+ add(card,'p',(Number(p.completed_jobs)||0)+' prestation(s) terminée(s)');if(p.specialties)add(card,'strong',p.specialties);if(p.bio)add(card,'p',p.bio);list.append(card);}
+ msg.textContent=rows.length?rows.length+' profil(s) affiché(s)':'Aucun profil complet pour le moment.';
+ }catch{msg.textContent='Impossible de charger les prestataires. Réessaie.';}finally{btn.disabled=false;}}
+ btn.addEventListener('click',load);
+})();
+</script>
 </body>
 </html>
