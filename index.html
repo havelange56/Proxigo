@@ -2031,5 +2031,38 @@ window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
 };
 })();
 </script>
+<section id="taskivoo-compte" class="service" hidden style="margin:12px auto;text-align:left">
+<h2>Mon espace personnel</h2>
+<p id="taskivoo-compte-email"></p>
+<p id="taskivoo-compte-role" role="status"></p>
+<p id="taskivoo-compte-note"></p>
+</section>
+<script>
+(() => {
+ const c=window.proxiGoClient; if(!c)return;
+ const box=document.getElementById('taskivoo-compte');
+ const email=document.getElementById('taskivoo-compte-email');
+ const role=document.getElementById('taskivoo-compte-role');
+ const note=document.getElementById('taskivoo-compte-note');
+ const bloc=document.getElementById('bloc-connexion');
+ bloc.querySelector('summary').after(box);
+ let version=0;
+ c.auth.onAuthStateChange((_event,session)=>{
+ const v=++version; box.hidden=!session; email.textContent=''; role.textContent=''; note.textContent='';
+ if(!session)return;
+ email.textContent='Adresse e-mail : '+(session.user.email||'Non renseignée');
+ role.textContent='Chargement du compte…';
+ setTimeout(async()=>{
+ try {
+ const {data,error}=await c.from('profiles').select('account_type').eq('id',session.user.id).single();
+ if(v!==version)return;
+ if(error||!data)throw Error('Profil indisponible');
+ role.textContent=data.account_type==='provider'?'Type de compte : Prestataire':data.account_type==='client'?'Type de compte : Client':'Type de compte non reconnu';
+ if(data.account_type==='provider')note.textContent='Les services et réservations se trouvent plus bas sur cette page. Le profil public reste à compléter.';
+ }catch{if(v===version)role.textContent='Impossible de charger le type de compte.';}
+ },0);
+ });
+})();
+</script>
 </body>
 </html>
