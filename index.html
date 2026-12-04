@@ -129,6 +129,18 @@
             <option value="provider">Prestataire</option>
           </select>
         </label></p>
+        <p><label>Date de naissance<br>
+          <input name="birth_date" type="date" autocomplete="bday" required>
+        </label><small>Âge minimum : 18 ans. Date non affichée sur le profil public.</small></p>
+        <p id="inscription-statut" hidden><label>Statut du prestataire<br>
+          <select name="provider_status" disabled>
+            <option value="" disabled selected>Choisir votre statut</option>
+            <option value="particulier">Particulier non indépendant</option>
+            <option value="student_private">Étudiant non indépendant</option>
+            <option value="student_pro">Étudiant indépendant</option>
+            <option value="professionnel">Professionnel indépendant</option>
+          </select>
+        </label></p>
         <button type="submit" class="button">M’inscrire</button>
         <p role="status"></p>
       </form>
@@ -139,9 +151,38 @@
     const boutonInscription = formulaireInscription.querySelector('button');
     const etatInscription = formulaireInscription.querySelector('[role="status"]');
 
+    const naissance = formulaireInscription.elements.birth_date;
+    const typeInscription = formulaireInscription.elements.account_type;
+    const statutInscription = formulaireInscription.elements.provider_status;
+    function limiteAge() {
+      const d = new Date();
+      const y = d.getFullYear()-18, m = d.getMonth()+1;
+      const j = Math.min(d.getDate(), new Date(y,m,0).getDate());
+      return String(y)+'-'+String(m).padStart(2,'0')+'-'+String(j).padStart(2,'0');
+    }
+    function actualiserStatutInscription() {
+      const prestataire = typeInscription.value === 'provider';
+      inscription.querySelector('#inscription-statut').hidden = !prestataire;
+      statutInscription.disabled = !prestataire;
+      statutInscription.required = prestataire;
+      if (!prestataire) statutInscription.value = '';
+    }
+    naissance.max = limiteAge();
+    typeInscription.addEventListener('change', actualiserStatutInscription);
+    formulaireInscription.addEventListener('reset', () => setTimeout(actualiserStatutInscription,0));
+    actualiserStatutInscription();
     formulaireInscription.addEventListener('submit', async (event) => {
       event.preventDefault();
       const champs = new FormData(formulaireInscription);
+      naissance.max = limiteAge();
+      if (!naissance.value || naissance.value > naissance.max) {
+        etatInscription.textContent = 'Tu dois avoir au moins 18 ans pour créer un compte.';
+        return;
+      }
+      if (typeInscription.value === 'provider' && !statutInscription.value) {
+        etatInscription.textContent = 'Choisis ton statut de prestataire.';
+        return;
+      }
       boutonInscription.disabled = true;
       etatInscription.textContent = 'Inscription en cours…';
 
@@ -151,7 +192,11 @@
           password: champs.get('password'),
           options: {
             emailRedirectTo: 'https://havelange56.github.io/Proxigo/',
-            data: { account_type: champs.get('account_type') }
+            data: {
+              account_type: champs.get('account_type'),
+              birth_date: champs.get('birth_date'),
+              provider_status: champs.get('account_type') === 'provider' ? champs.get('provider_status') : null
+            }
           }
         });
         if (error) throw error;
