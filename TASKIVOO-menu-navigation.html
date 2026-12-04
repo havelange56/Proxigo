@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taskivoo - Services près de chez vous</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f8ff;
+      color: #172b4d;
+    }
+    header {
+      background: #1769e0;
+      color: white;
+      padding: 24px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 36px; }
+    main { padding: 45px 20px; text-align: center; }
+    h2 { font-size: 28px; }
+    p { line-height: 1.6; }
+    .button {
+      display: inline-block;
+      background: #1769e0;
+      color: white;
+      padding: 15px 22px;
+      border-radius: 10px;
+      text-decoration: none;
+      margin: 8px;
+    }
+    .services {
+      display: grid;
+      gap: 15px;
+      max-width: 650px;
+      margin: 35px auto;
+    }
+    [hidden] { display:none !important; }
+    input, textarea, select {max-width:100%;}
+    .service {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #00000010;
+    }
+  
+    :root{--ink:#172b4d;--blue:#1769e0;--mint:#e7f8f2;--line:#dce5ef}
+    body{font-family:system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f7f9fc;color:var(--ink)}
+    header{background:white;color:var(--ink);padding:18px max(20px,calc((100% - 1120px)/2));text-align:left;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header h1{font-size:30px;letter-spacing:-1.8px;color:var(--blue)} header p{margin:0;font-size:12px;color:#52647a}
+    main{max-width:1160px;margin:auto;padding:24px 18px 48px} h2{letter-spacing:-.7px} p{overflow-wrap:anywhere}
+    .hero{background:linear-gradient(125deg,#e7f8f2,#eaf2ff);border-radius:26px;padding:48px 24px;margin-bottom:24px;text-align:center;border:1px solid #dcebe9}
+    .hero h2{font-size:clamp(32px,5vw,56px);line-height:1.08;max-width:740px;margin:14px auto;letter-spacing:-1.8px}.hero p{max-width:580px;margin:12px auto 24px;color:#41566e;font-size:17px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.4px;color:#17694f}
+    .button,button:not(.service){font:inherit;font-weight:650;border:1px solid transparent;border-radius:12px;padding:12px 18px;cursor:pointer;background:var(--blue);color:white;min-height:44px;text-decoration:none} .button.secondary{background:white;color:var(--blue);border-color:#b9d1f5} button:disabled{opacity:.5;cursor:not-allowed} :focus-visible{outline:3px solid #e6a22d;outline-offset:3px}
+    .service{border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 18px #172b4d08;padding:22px;overflow-wrap:anywhere} .services{max-width:100%;gap:14px} #services{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:18px auto 30px} #services .service{min-height:100px;font-weight:700!important;border:1px solid var(--line)!important;box-shadow:0 3px 12px #172b4d08} #services .service:hover{border-color:var(--blue)!important}
+    main>details{max-width:650px;margin:8px auto} summary{cursor:pointer} summary.button{list-style:none} summary.button::-webkit-details-marker{display:none} form{max-width:650px;margin:12px auto;text-align:left} input,textarea,select{width:100%;font:inherit;padding:12px;border:1px solid #bdcbdc;border-radius:10px;background:white;color:var(--ink)} label{font-weight:600} #resultats-categorie{max-width:1000px;margin:24px auto;padding:0 18px;text-align:center} #resultats-categorie .service{margin:12px auto;max-width:650px} .category-heading{text-align:left;margin:32px 0 0}.category-heading p{color:#52647a;margin:4px 0}.site-footer{text-align:center;padding:30px 16px;color:#52647a;border-top:1px solid var(--line);font-size:14px}
+    @media(max-width:480px){.hero{padding:32px 15px} .hero .button{display:block;margin:10px 0} header{padding:14px 18px} main{padding:16px 12px 32px} #services{grid-template-columns:repeat(2,minmax(0,1fr))} .service{padding:16px}}
+
+  
+    /* Taskivoo visual identity */
+    :root{--ink:#142c42;--blue:#145ac7;--mint:#e5f7ef;--line:#dce7ed}
+    body{background:#f4f8fa}
+    header h1{font-size:34px;font-weight:850;letter-spacing:-1.6px}
+    .hero{background:linear-gradient(135deg,#e1f7ed 0%,#edf5ff 75%);border-color:#d2e8e4;box-shadow:0 12px 35px #173c5010}
+    .hero h2{color:#142c42}.hero .eyebrow{color:#08765b}
+    .button,button:not(.service){box-shadow:0 2px 5px #145ac715}
+    .button.secondary{color:#145ac7;background:#fff}
+    #services .service{border-radius:16px;background:#fff;color:var(--ink)}
+    .category-heading h2{color:#142c42}.site-footer{background:#e8f4ef;color:#254d46}
+    @media(max-width:480px){header h1{font-size:29px}.hero h2{font-size:34px}}
+
+    /* Navigation principale TASKIVOO */
+    .taskivoo-nav-wrap{position:relative;background:#fff;border-bottom:1px solid var(--line);z-index:20}
+    .taskivoo-nav-bar{max-width:1160px;margin:auto;padding:10px 18px;display:flex;align-items:center;justify-content:flex-end}
+    .taskivoo-menu-toggle{display:inline-flex;align-items:center;gap:9px;background:#145ac7;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:750;cursor:pointer}
+    .taskivoo-menu-toggle .menu-symbol{font-size:20px;line-height:1}
+    .taskivoo-menu-panel{max-width:1160px;margin:0 auto;padding:0 18px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .taskivoo-menu-panel[hidden]{display:none}
+    .taskivoo-menu-panel a{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#f8fbff;color:var(--ink);font-weight:650;text-decoration:none;min-height:48px}
+    .taskivoo-menu-panel a:hover,.taskivoo-menu-panel a:focus-visible{border-color:var(--blue);background:#edf5ff}
+    .taskivoo-menu-label{grid-column:1/-1;margin:7px 0 0;color:#587087;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+    html{scroll-behavior:smooth;scroll-padding-top:18px}
+    @media(max-width:700px){.taskivoo-menu-panel{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:12px;padding-right:12px}.taskivoo-nav-bar{padding:9px 12px}.taskivoo-menu-panel a{font-size:14px;padding:12px}}
+    @media(max-width:380px){.taskivoo-menu-panel{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>Taski<span style="color:#16846b">voo</span></h1><p>Vos services de proximité</p></div><span style="font-size:13px;font-weight:700">🇧🇪 Belgique</span>
+  </header>
+
+  <nav class="taskivoo-nav-wrap" aria-label="Navigation principale">
+    <div class="taskivoo-nav-bar">
+      <button class="taskivoo-menu-toggle" id="taskivoo-menu-toggle"
+        type="button" aria-expanded="false" aria-controls="taskivoo-menu-panel">
+        <span class="menu-symbol" aria-hidden="true">☰</span>
+        <span>Menu</span>
+      </button>
+    </div>
+    <div class="taskivoo-menu-panel" id="taskivoo-menu-panel" hidden>
+      <p class="taskivoo-menu-label">Découvrir TASKIVOO</p>
+      <a href="#accueil-taskivoo">🏠 Accueil</a>
+      <a href="#services">🔎 Catégories et services</a>
+      <a href="#resultats-categorie">⭐ Prestataires et avis</a>
+      <p class="taskivoo-menu-label">Mon espace</p>
+      <a href="#bloc-connexion">👤 Connexion / Mon compte</a>
+      <a href="#bloc-demande">📝 Publier une demande</a>
+      <a href="#bloc-prestataire">🧰 Proposer mes services</a>
+      <a href="#offres-recues">📥 Mes offres reçues</a>
+      <a href="#offres-envoyees">📤 Mes offres envoyées</a>
+      <a href="#messagerie">💬 Messagerie</a>
+      <a href="#taskivoo-annuaire">📇 Annuaire des prestataires</a>
+      <a href="#taskivoo-income">💶 Mes revenus annuels</a>
+      <a href="#taskivoo-compte">⚙️ Mon profil et mes paramètres</a>
+    </div>
+  </nav>
+  <main>
+    <section class="hero" id="accueil-taskivoo"><span class="eyebrow">LES SERVICES DE PROXIMITÉ</span><h2>Trouvez de l’aide près de chez vous !</h2><p>Du ménage au bricolage, trouvez un prestataire ou proposez vos talents près de chez vous.</p><button class="button" type="button" onclick="ouvrirProxi('bloc-demande')">Demander un service</button><button class="button secondary" type="button" onclick="ouvrirProxi('bloc-prestataire')">Proposer mes services</button><a class="button secondary" href="#services">Découvrir les services</a></section>
+    <script>function ouvrirProxi(id){let e=document.getElementById(id);if(!e||e.closest('[hidden]')){e=document.getElementById('bloc-inscription');if(!e||e.hidden)e=document.getElementById('bloc-connexion');}if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'center'});}}</script>
+<details id="bloc-connexion">
+  <summary class="button">Se connecter</summary>
+  <form id="connexion-client" class="service" onsubmit="return false">
+  <p><label>Adresse e-mail<br>
+    <input name="email" type="email" autocomplete="username" required>
+  </label></p>
+  <p><label>Mot de passe<br>
+    <input name="password" type="password" autocomplete="current-password" required>
+  </label></p>
+  <button type="submit" disabled>Se connecter</button>
+</form>
+<button id="deconnexion-client" type="button" hidden>Se déconnecter</button>
+<p id="etat-connexion" role="status"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const connexion = document.getElementById('connexion-client');
+  const boutonConnexion = connexion.querySelector('button');
+  const deconnexion = document.getElementById('deconnexion-client');
+  const etatConnexion = document.getElementById('etat-connexion');
+
+  if (window.supabase) {
+    const proxiGo = window.supabase.createClient(
+      'https://xxqobojmdmxihpwcjnkw.supabase.co',
+      'sb_publishable_wNCVHsFVdqp_q66rr3V1IQ_vH8o58kC'
+    );
+    window.proxiGoClient = proxiGo;
+    const boutonOubli = document.createElement('button');
+    boutonOubli.type = 'button';
+    boutonOubli.textContent = 'Mot de passe oublié';
+    connexion.append(boutonOubli);
+        const inscription = document.createElement('details');
+    inscription.id = 'bloc-inscription';
+    inscription.innerHTML = `
+      <summary class="button">Créer un compte</summary>
+      <form class="service">
+        <p><label>Adresse e-mail<br>
+          <input name="email" type="email" autocomplete="email" required>
+        </label></p>
+        <p><label>Mot de passe<br>
+          <input name="password" type="password"
+            autocomplete="new-password" minlength="8" required>
+        </label></p>
+        <p><label>Type de compte<br>
+          <select name="account_type" required>
+            <option value="" disabled selected>Choisir un type de compte</option>
+            <option value="client">Client</option>
+            <option value="provider">Prestataire</option>
+          </select>
+        </label></p>
+        <p><label>Date de naissance<br>
+          <input name="birth_date" type="date" autocomplete="bday" required>
+        </label><small>Âge minimum : 18 ans. Date non affichée sur le profil public.</small></p>
+        <p id="inscription-statut" hidden><label>Statut du prestataire<br>
+          <select name="provider_status" disabled>
+            <option value="" disabled selected>Choisir votre statut</option>
+            <option value="particulier">Particulier non indépendant</option>
+            <option value="student_private">Étudiant non indépendant</option>
+            <option value="student_pro">Étudiant indépendant</option>
+            <option value="professionnel">Professionnel indépendant</option>
+          </select>
+        </label></p>
+        <button type="submit" class="button">M’inscrire</button>
+        <p role="status"></p>
+      </form>
+    `;
+    connexion.closest('details').after(inscription);
+
+    const formulaireInscription = inscription.querySelector('form');
+    const boutonInscription = formulaireInscription.querySelector('button');
+    const etatInscription = formulaireInscription.querySelector('[role="status"]');
+
+    const naissance = formulaireInscription.elements.birth_date;
+    const typeInscription = formulaireInscription.elements.account_type;
+    const statutInscription = formulaireInscription.elements.provider_status;
+    function limiteAge() {
+      const d = new Date();
+      const y = d.getFullYear()-18, m = d.getMonth()+1;
+      const j = Math.min(d.getDate(), new Date(y,m,0).getDate());
+      return String(y)+'-'+String(m).padStart(2,'0')+'-'+String(j).padStart(2,'0');
+    }
+    function actualiserStatutInscription() {
+      const prestataire = typeInscription.value === 'provider';
+      inscription.querySelector('#inscription-statut').hidden = !prestataire;
+      statutInscription.disabled = !prestataire;
+      statutInscription.required = prestataire;
+      if (!prestataire) statutInscription.value = '';
+    }
+    naissance.max = limiteAge();
+    typeInscription.addEventListener('change', actualiserStatutInscription);
+    formulaireInscription.addEventListener('reset', () => setTimeout(actualiserStatutInscription,0));
+    actualiserStatutInscription();
+    formulaireInscription.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const champs = new FormData(formulaireInscription);
+      naissance.max = limiteAge();
+      if (!naissance.value || naissance.value > naissance.max) {
+        etatInscription.textContent = 'Tu dois avoir au moins 18 ans pour créer un compte.';
+        return;
+      }
+      if (typeInscription.value === 'provider' && !statutInscription.value) {
+        etatInscription.textContent = 'Choisis ton statut de prestataire.';
+        return;
+      }
+      boutonInscription.disabled = true;
+      etatInscription.textContent = 'Inscription en cours…';
+
+      try {
+        const { data, error } = await proxiGo.auth.signUp({
+          email: champs.get('email').trim(),
+          password: champs.get('password'),
+          options: {
+            emailRedirectTo: 'https://havelange56.github.io/Proxigo/',
+            data: {
+              account_type: champs.get('account_type'),
+              birth_date: champs.get('birth_date'),
+              provider_status: champs.get('account_type') === 'provider' ? champs.get('provider_status') : null
+            }
+          }
+        });
+        if (error) throw error;
+
+        formulaireInscription.reset();
+        etatInscription.textContent = data.session
+          ? 'Ton compte est créé et tu es connecté.'
+          : 'Si un e-mail de confirmation arrive, ouvre son lien pour activer ton compte.';
+      } catch {
+        etatInscription.textContent = 'Inscription impossible. Vérifie tes informations et réessaie.';
+      } finally {
+        boutonInscription.disabled = false;
+      }
+    });
+        document.addEventListener('DOMContentLoaded', () => {
+      const section = document.createElement('section');
+      section.className = 'services';
+      section.hidden = true;
+      section.innerHTML = `
+        <h2>Demandes ouvertes</h2>
+        <button type="button">Afficher les demandes</button>
+        <p role="status"></p>
+        <div></div>
+      `;
+      document.getElementById('services').after(section);
+
+      const bouton = section.querySelector('button');
+      const message = section.querySelector('[role="status"]');
+      const liste = section.querySelector('div');
+      let compteConnecte = null;
+
+      proxiGo.auth.onAuthStateChange((_evenement, session) => {
+        const compte = session?.user?.id ?? null;
+        if (compte !== compteConnecte) {
+          liste.replaceChildren();
+          message.textContent = '';
+        }
+        compteConnecte = compte;
+        section.hidden = !compte;
+        section.style.display = compte ? '' : 'none';
+      });
+
+      bouton.addEventListener('click', async () => {
+        const compte = compteConnecte;
+        if (!compte) return;
+
+        bouton.disabled = true;
+        message.textContent = 'Chargement des demandes…';
+
+        try {
+          const { data, error } = await proxiGo.from('service_requests')
+            .select('id,title,city,description')
+            .eq('status', 'open')
+            .order('created_at', { ascending: false })
+            .limit(20);
+
+          if (compte !== compteConnecte) return;
+          if (error) throw error;
+
+                    const cartes = data.map(({ id, title, city, description }) => {
+            const carte = document.createElement('article');
+            carte.className = 'service';
+            const titre = document.createElement('h3');
+            const lieu = document.createElement('p');
+            const texte = document.createElement('p');
+            titre.textContent = title;
+            lieu.textContent = city;
+            texte.textContent = description;
+            carte.append(titre, lieu, texte);
+                        const reponse = document.createElement('details');
+            reponse.innerHTML = `
+              <summary>Répondre à cette demande</summary>
+              <form>
+                <p><label>Prix proposé en euros<br>
+                  <input name="prix" type="number" min="0.01" step="0.01"
+                    inputmode="decimal" required>
+                </label></p>
+                <p><label>Ton message<br>
+                  <textarea name="message" rows="3" required></textarea>
+                </label></p>
+                <button type="submit">Envoyer mon offre</button>
+                <p role="status"></p>
+              </form>
+            `;
+            carte.append(reponse);
+
+            const offre = reponse.querySelector('form');
+            const envoyerOffre = offre.querySelector('button');
+            const etatOffre = offre.querySelector('[role="status"]');
+
+            offre.addEventListener('submit', async (evenement) => {
+              evenement.preventDefault();
+              if (envoyerOffre.disabled || compte !== compteConnecte) return;
+
+              const champs = new FormData(offre);
+              const texteOffre = champs.get('message').trim();
+              if (!texteOffre) {
+                etatOffre.textContent = 'Écris un message avant d’envoyer.';
+                return;
+              }
+
+              envoyerOffre.disabled = true;
+              etatOffre.textContent = 'Envoi en cours…';
+
+              try {
+                const { error } = await proxiGo.from('service_offers').insert({
+                  request_id: id,
+                  provider_id: compte,
+                  proposed_price: champs.get('prix'),
+                  message: texteOffre,
+                  status: 'pending'
+                });
+
+                if (error) throw error;
+                offre.reset();
+                etatOffre.textContent = 'Ton offre a bien été envoyée.';
+              } catch (erreur) {
+                envoyerOffre.disabled = false;
+                etatOffre.textContent = erreur.code === '42501'
+                  ? 'Seul un compte prestataire peut répondre à une demande ouverte.'
+                  : 'L’envoi de ton offre n’a pas pu être confirmé.';
+              }
+            });
+                      return carte;
+          });
+
+          liste.replaceChildren(...cartes);
+          message.textContent = cartes.length ? '' : 'Aucune demande ouverte pour le moment.';
+        } catch {
+          if (compte === compteConnecte) {
+            message.textContent = 'Impossible de charger les demandes. Réessaie.';
+          }
+        } finally {
+          bouton.disabled = false;
+        }
+      });
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      const categorie = document.querySelector('select[name="category_id"]');
+      const demande = categorie.form;
+      const message = demande.lastElementChild;
+      const envoyer = document.createElement('button');
+
+      envoyer.type = 'submit';
+      envoyer.textContent = 'Envoyer la demande';
+      envoyer.disabled = true;
+      message.before(envoyer);
+      message.setAttribute('role', 'status');
+      message.textContent = 'Connecte-toi pour envoyer une demande.';
+
+      let connecte = false;
+      let enCours = false;
+
+      proxiGo.auth.onAuthStateChange((_evenement, session) => {
+        connecte = Boolean(session);
+        demande.hidden = !connecte;
+        document.getElementById('invitation-connexion').hidden = connecte;
+        envoyer.disabled = !connecte || enCours;
+        if (!enCours) {
+          message.textContent = connecte ? '' : 'Connecte-toi pour envoyer une demande.';
+        }
+      });
+
+      demande.addEventListener('submit', async (evenement) => {
+        evenement.preventDefault();
+        if (!connecte || enCours) return;
+
+        const champs = new FormData(demande);
+        const titre = champs.get('title').trim();
+        const ville = champs.get('city').trim();
+        const description = champs.get('description').trim();
+
+        if (!titre || !ville || !description) {
+          message.textContent = 'Complète le titre, la ville et la description.';
+          return;
+        }
+
+        enCours = true;
+        envoyer.disabled = true;
+        message.textContent = 'Envoi en cours…';
+
+        try {
+          const { data, error: erreurConnexion } = await proxiGo.auth.getUser();
+          if (erreurConnexion || !data.user) {
+            message.textContent = 'Reconnecte-toi, puis réessaie.';
+            return;
+          }
+
+          const { error } = await proxiGo.from('service_requests').insert({
+            client_id: data.user.id,
+            category_id: Number(categorie.value),
+            title: titre,
+            city: ville,
+            description
+          });
+
+          if (error) throw error;
+          demande.reset();
+          message.textContent = 'Ta demande a bien été publiée.';
+        } catch (erreur) {
+          message.textContent = erreur.code === '42501'
+            ? 'Connecte-toi avec un compte client pour publier une demande.'
+            : 'La publication n’a pas pu être confirmée.';
+        } finally {
+          enCours = false;
+          envoyer.disabled = !connecte;
+        }
+      });
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      configurerListeOffres('offres-recues', false);
+      configurerListeOffres('offres-envoyees', true);
+    });
+
+    function configurerListeOffres(sectionId, offresEnvoyees) {
+      const section = document.getElementById(sectionId);
+      const bouton = section.querySelector('button');
+      const message = section.querySelector('[role="status"]');
+      const liste = section.querySelector('div');
+      const euros = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR' });
+      const statuts = { pending: 'En attente', accepted: 'Acceptée', rejected: 'Refusée' };
+      let compte = null;
+      let chargement = null;
+
+      proxiGo.auth.onAuthStateChange((_evenement, session) => {
+        const nouveauCompte = session?.user?.id ?? null;
+        if (nouveauCompte !== compte) {
+          compte = nouveauCompte;
+          chargement = null;
+          bouton.disabled = false;
+          liste.replaceChildren();
+          message.textContent = '';
+        }
+        section.hidden = !compte;
+      });
+
+      bouton.addEventListener('click', async () => {
+        if (!compte || chargement) return;
+
+        const operation = {};
+        chargement = operation;
+        bouton.disabled = true;
+        liste.replaceChildren();
+        message.textContent = 'Chargement des offres…';
+
+        try {
+          const requete = proxiGo.from('service_offers');
+          const { data, error } = offresEnvoyees
+            ? await proxiGo.rpc('lister_mes_offres_envoyees')
+            : await requete
+              .select('id,proposed_price,message,status,service_requests!inner(title,city)')
+              .eq('service_requests.client_id', compte);
+
+          if (chargement !== operation) return;
+          if (error) throw error;
+
+          const cartes = data.map((offre) => {
+            const carte = document.createElement('article');
+            carte.className = 'service';
+            const titre = document.createElement('h3');
+            const prix = document.createElement('p');
+            const texte = document.createElement('p');
+            const statut = document.createElement('p');
+            const demande = offre.service_requests;
+            titre.textContent = demande
+              ? [demande.title, demande.city].filter(Boolean).join(' – ')
+              : 'Demande de service';
+            prix.textContent = euros.format(Number(offre.proposed_price));
+            texte.textContent = offre.message;
+            statut.textContent = Object.hasOwn(statuts, offre.status)
+              ? statuts[offre.status]
+              : offre.status;
+            carte.append(titre, prix, texte, statut);
+
+            if (!offresEnvoyees && offre.status === 'pending') {
+              const actions = document.createElement('div');
+              const confirmation = document.createElement('p');
+              confirmation.setAttribute('role', 'status');
+              carte.append(actions, confirmation);
+
+              const choix = [
+                { libelle: 'Accepter', decision: 'accepted' },
+                { libelle: 'Refuser', decision: 'rejected' }
+              ];
+              for (const { libelle, decision } of choix) {
+                const action = document.createElement('button');
+                action.type = 'button';
+                action.className = 'button';
+                action.textContent = libelle;
+                actions.append(action);
+
+                action.addEventListener('click', async () => {
+                  if (!carte.isConnected || !compte || action.disabled) return;
+                  if (!window.confirm(libelle + ' cette offre de ' + prix.textContent + ' ?')) return;
+
+                  for (const controle of actions.children) controle.disabled = true;
+                  confirmation.textContent = 'Enregistrement…';
+                  try {
+                    const { data: enregistree, error } = await proxiGo.rpc('repondre_offre', {
+                      p_offre_id: String(offre.id),
+                      p_decision: decision
+                    });
+                    if (!carte.isConnected) return;
+                    if (error) throw error;
+                    if (!enregistree) {
+                      confirmation.textContent = 'Cette offre ne peut plus être modifiée. Appuie sur « Afficher mes offres » pour actualiser.';
+                      return;
+                    }
+                    statut.textContent = statuts[decision];
+                    actions.remove();
+                    confirmation.textContent = 'Offre ' + statuts[decision].toLowerCase() + '.';
+                  } catch {
+                    if (!carte.isConnected) return;
+                    confirmation.textContent = 'Impossible de confirmer la réponse. Réessaie ou actualise tes offres.';
+                    for (const controle of actions.children) controle.disabled = false;
+                  }
+                });
+              }
+            }
+            return carte;
+          });
+
+          liste.replaceChildren(...cartes);
+          const messageVide = offresEnvoyees
+            ? 'Tu n’as encore envoyé aucune offre.'
+            : 'Tu n’as encore reçu aucune offre.';
+          message.textContent = cartes.length ? '' : messageVide;
+        } catch {
+          if (chargement === operation) {
+            message.textContent = 'Impossible de charger tes offres. Réessaie.';
+          }
+        } finally {
+          if (chargement === operation) {
+            chargement = null;
+            bouton.disabled = false;
+          }
+        }
+      });
+    }
+    const formulaireNouveauMotDePasse = document.createElement('form');
+    formulaireNouveauMotDePasse.className = 'service';
+    formulaireNouveauMotDePasse.hidden = true;
+    formulaireNouveauMotDePasse.innerHTML = `
+      <p><label>Nouveau mot de passe<br>
+        <input name="nouveau" type="password" autocomplete="new-password"
+          minlength="8" required>
+      </label></p>
+      <button type="submit">Enregistrer le nouveau mot de passe</button>
+      <p role="status"></p>
+    `;
+    etatConnexion.after(formulaireNouveauMotDePasse);
+
+    boutonOubli.addEventListener('click', async () => {
+      const email = connexion.elements.namedItem('email');
+      if (!email.reportValidity()) return;
+
+      boutonOubli.disabled = true;
+      etatConnexion.textContent = 'Envoi en cours…';
+      try {
+        const { error } = await proxiGo.auth.resetPasswordForEmail(
+          email.value.trim(),
+          { redirectTo: 'https://havelange56.github.io/Proxigo/' }
+        );
+        if (error) throw error;
+        etatConnexion.textContent =
+          'Si cette adresse est associée à un compte, tu recevras un lien par e-mail.';
+      } catch {
+        etatConnexion.textContent = 'Envoi impossible. Réessaie dans un moment.';
+      } finally {
+        boutonOubli.disabled = false;
+      }
+    });
+
+    proxiGo.auth.onAuthStateChange((evenement, session) => {
+      if (evenement === 'PASSWORD_RECOVERY' && session) {
+        formulaireNouveauMotDePasse.hidden = false;
+        connexion.closest('details').open = true;
+      }
+      if (evenement === 'SIGNED_OUT') {
+        formulaireNouveauMotDePasse.hidden = true;
+        formulaireNouveauMotDePasse.reset();
+      }
+    });
+
+    formulaireNouveauMotDePasse.addEventListener('submit', async (evenement) => {
+      evenement.preventDefault();
+      const bouton = formulaireNouveauMotDePasse.querySelector('button');
+      const message = formulaireNouveauMotDePasse.querySelector('[role="status"]');
+      const nouveau = formulaireNouveauMotDePasse.elements.namedItem('nouveau');
+      bouton.disabled = true;
+      message.textContent = 'Enregistrement en cours…';
+
+      try {
+        const { error } = await proxiGo.auth.updateUser({ password: nouveau.value });
+        if (error) throw error;
+        formulaireNouveauMotDePasse.reset();
+        formulaireNouveauMotDePasse.hidden = true;
+        etatConnexion.textContent = 'Ton mot de passe a été changé. Tu es connecté.';
+      } catch {
+        message.textContent =
+          'Impossible de changer le mot de passe. Réessaie ou demande un nouveau lien.';
+      } finally {
+        bouton.disabled = false;
+      }
+    });
+    proxiGo.auth.onAuthStateChange((evenement, session) => {
+      const bloc = connexion.closest('details');
+      bloc.querySelector('summary').textContent = session ? 'Mon compte' : 'Se connecter';
+      inscription.hidden = Boolean(session);
+      if (session) inscription.open = false;
+      if (evenement === 'SIGNED_IN' || evenement === 'PASSWORD_RECOVERY') bloc.open = true;
+      connexion.hidden = Boolean(session);
+      deconnexion.hidden = !session;
+      deconnexion.classList.add('button');
+      etatConnexion.textContent = session ? 'Tu es connecté.' : '';
+      boutonConnexion.disabled = false;
+    });
+
+    connexion.addEventListener('submit', async (evenement) => {
+      evenement.preventDefault();
+      boutonConnexion.disabled = true;
+      etatConnexion.textContent = 'Connexion en cours…';
+      const champs = new FormData(connexion);
+
+      try {
+        const { error } = await proxiGo.auth.signInWithPassword({
+          email: champs.get('email').trim(),
+          password: champs.get('password')
+        });
+        if (error) throw error;
+        connexion.reset();
+      } catch {
+        etatConnexion.textContent = 'Connexion impossible. Vérifie tes identifiants et réessaie.';
+      } finally {
+        boutonConnexion.disabled = false;
+      }
+    });
+
+    deconnexion.addEventListener('click', async () => {
+      const { error } = await proxiGo.auth.signOut({ scope: 'local' });
+      if (error) etatConnexion.textContent = 'Déconnexion impossible. Réessaie.';
+    });
+  } else {
+    etatConnexion.textContent = 'Connexion indisponible. Recharge la page.';
+  }
+</script>
+</details>
+<details id="bloc-demande">
+  <summary class="button">Publier une demande</summary>
+  <p id="invitation-connexion">Connecte-toi ou crée un compte client pour publier. <button type="button" class="button" onclick="document.getElementById('bloc-connexion').open=true;document.getElementById('bloc-connexion').scrollIntoView({behavior:'smooth'})">Se connecter</button></p>
+      <form id="formulaire-demande" hidden class="service" onsubmit="return false">
+  <p><label>Titre de la demande<br>
+    <input name="title" type="text" required>
+  </label></p>
+  <p><label>Ville<br>
+    <input name="city" type="text" required>
+  </label></p>
+  <p><label>Décris le service dont tu as besoin<br>
+    <textarea name="description" rows="4" required></textarea>
+  </label></p>
+  <p><label>Catégorie<br>
+  <select name="category_id" required>
+    <option value="" selected disabled>Choisis une catégorie</option>
+    <option value="13">Aide à domicile</option>
+    <option value="6">Animaux</option>
+    <option value="3">Bricolage</option>
+    <option value="12">Cours particuliers</option>
+    <option value="4">Déménagement</option>
+    <option value="9">Électricité</option>
+    <option value="5">Garde d’enfants</option>
+    <option value="10">Informatique</option>
+    <option value="2">Jardinage</option>
+    <option value="1">Ménage</option>
+    <option value="14">Montage de meubles</option>
+    <option value="7">Peinture</option>
+    <option value="8">Plomberie</option>
+    <option value="11">Transport</option>
+  </select>
+</label></p>
+<p>Connecte-toi pour envoyer une demande.</p>
+</form>
+</details>
+    <div class="category-heading"><h2>Explorez les catégories</h2><p>Choisissez le service dont vous avez besoin.</p></div><section id="services" class="services">
+      <div class="service">🔧 Bricolage</div>
+      <div class="service">🧹 Nettoyage</div>
+      <div class="service">🌳 Jardinage</div>
+      <div class="service">🚚 Déménagement</div>
+      <div class="service">🐾 Services aux animaux</div>
+    </section>
+    
+    <section id="offres-recues" hidden>
+      <h2>Mes offres reçues</h2>
+      <button type="button" class="button">Afficher mes offres</button>
+      <p role="status"></p>
+      <div></div>
+    </section>
+    <section id="offres-envoyees" hidden>
+      <h2>Mes offres envoyées</h2>
+      <button type="button" class="button">Afficher mes offres envoyées</button>
+      <p role="status"></p>
+      <div></div>
+    </section>
+    <section id="messagerie" class="service" hidden style="max-width:650px;margin:25px auto;text-align:left">
+      <h2>💬 Messagerie Taskivoo</h2>
+      <p>Pour écrire à quelqu’un, indique son identifiant de compte. La messagerie nécessite une table « messages » autorisée dans Supabase.</p>
+      <button id="voir-messages" type="button" class="button">Afficher mes messages</button>
+      <p id="etat-messages" role="status"></p>
+      <div id="liste-messages"></div>
+      <form id="formulaire-message">
+        <p><label>Identifiant du destinataire<br><input name="receiver_id" type="text" required placeholder="Identifiant du compte"></label></p>
+        <p><label>Message<br><textarea name="content" rows="3" required></textarea></label></p>
+        <button class="button" type="submit">Envoyer le message</button>
+      </form>
+    </section>
+  </main>
+  <script>
+  async function afficherCategories() {
+    const liste = document.getElementById('services');
+    const demandesZone = document.getElementById('demandes-categorie');
+    const prestatairesZone = document.getElementById('prestataires-categorie');
+    const resultats = document.getElementById('resultats-categorie');
+    const client = window.proxiGoClient;
+    if (!client) {
+      liste.textContent = 'Connexion aux catégories indisponible. Actualise la page.';
+      return;
+    }
+
+    const { data: categories, error } = await client.from('categories')
+      .select('id,name_fr').order('name_fr');
+    if (error || !categories) {
+      liste.textContent = 'Impossible de charger les catégories.';
+      return;
+    }
+
+    let selection = 0;
+    const cartes = categories.map(({ id, name_fr }) => {
+      const carte = document.createElement('button');
+      carte.type = 'button';
+      carte.className = 'service';
+      carte.textContent = name_fr;
+      carte.style.cssText = 'width:100%;border:0;text-align:center;cursor:pointer;color:inherit;font:inherit;';
+      carte.addEventListener('click', async () => {
+        const actuelle = ++selection;
+        for (const bouton of liste.querySelectorAll('button')) bouton.style.backgroundColor = 'white';
+        carte.style.backgroundColor = '#dbeafe';
+        resultats.querySelector('h2').textContent = 'Prestataires et demandes : ' + name_fr;
+        demandesZone.replaceChildren();
+        prestatairesZone.replaceChildren();
+        demandesZone.textContent = 'Chargement des demandes…';
+        prestatairesZone.textContent = 'Chargement des prestataires…';
+        resultats.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        const [demandesResultat, servicesResultat] = await Promise.all([
+          client.from('service_requests')
+            .select('id,title,city,description,status')
+            .eq('category_id', id).eq('status', 'open').limit(30),
+          client.from('provider_services')
+            .select('id,provider_id,title,city,description,hourly_rate')
+            .eq('category_id', id).eq('is_active', true).limit(30)
+        ]);
+        if (actuelle !== selection) return;
+
+        function afficher(zone, resultat, type) {
+          zone.replaceChildren();
+          if (resultat.error) {
+            zone.textContent = 'Impossible de charger les ' + type + '. Vérifie les autorisations de lecture dans Supabase.';
+            console.error('Taskivoo ' + type, resultat.error);
+            return;
+          }
+          const titre = document.createElement('h3');
+          titre.textContent = type === 'demandes' ? 'Demandes ouvertes' : 'Services des prestataires';
+          zone.append(titre);
+          if (!resultat.data.length) {
+            const vide = document.createElement('p');
+            vide.textContent = type === 'demandes'
+              ? 'Aucune demande ouverte dans cette catégorie pour le moment.'
+              : 'Aucun service de prestataire publié dans cette catégorie pour le moment.';
+            zone.append(vide);
+            return;
+          }
+          for (const item of resultat.data) {
+            const article = document.createElement('article');
+            article.className = 'service';
+            const nom = document.createElement('h4');
+            nom.textContent = item.title || 'Service';
+            const ville = document.createElement('p');
+            ville.textContent = item.city || '';
+            const description = document.createElement('p');
+            description.textContent = item.description || '';
+            article.append(nom, ville, description);
+            if (type === 'prestataires' && item.hourly_rate != null) {
+              const tarif = document.createElement('p');
+              tarif.textContent = Number(item.hourly_rate).toLocaleString('fr-BE', { style: 'currency', currency: 'EUR' }) + '/heure';
+              article.append(tarif);
+            }
+            if (type === 'prestataires') {
+              article.dataset.serviceId = String(item.id);
+              const note = document.createElement('p');
+              note.textContent = 'Chargement des notes…';
+              const avis = document.createElement('details');
+              avis.innerHTML = '<summary>Voir les avis du prestataire</summary><div></div>';
+              const contenu = avis.querySelector('div');
+              article.append(note, avis);
+              client.rpc('notes_prestataire', {p_prestataire_id:item.provider_id}).then(({data,error}) => {
+                const n = data?.[0];
+                note.textContent = error || !n ? 'Notes indisponibles' : Number(n.nombre_avis) ? '⭐ ' + Number(n.moyenne).toLocaleString('fr-BE',{minimumFractionDigits:1}) + '/5 (' + n.nombre_avis + ' avis)' : 'Aucun avis pour le moment';
+              }).catch(() => {note.textContent = 'Notes indisponibles';});
+              avis.addEventListener('toggle', async () => {
+                if (!avis.open) return;
+                contenu.textContent = 'Chargement…';
+                try {
+                  const {data,error} = await client.rpc('avis_prestataire',{p_prestataire_id:item.provider_id});
+                  if (error) throw error;
+                  contenu.replaceChildren();
+                  for (const r of data) {
+                    const p = document.createElement('p');
+                    p.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere';
+                    p.textContent = '★'.repeat(r.note) + '☆'.repeat(5-r.note) + ' · ' + new Date(r.date_avis).toLocaleDateString('fr-BE') + '\n' + (r.commentaire || '');
+                    contenu.append(p);
+                  }
+                  if (!data.length) contenu.textContent = 'Aucun avis pour le moment.';
+                } catch {contenu.textContent = 'Avis indisponibles. Réessaie.';}
+              });
+            }
+            zone.append(article);
+          }
+        }
+        afficher(demandesZone, demandesResultat, 'demandes');
+        afficher(prestatairesZone, servicesResultat, 'prestataires');
+      });
+      return carte;
+    });
+    liste.replaceChildren(...cartes);
+  }
+document.addEventListener('DOMContentLoaded', () => {
+  afficherCategories().catch(erreur => console.error('Catégories Taskivoo', erreur));
+});
+</script>
+<script>
+(() => {
+  const section = document.getElementById('messagerie');
+  const bouton = document.getElementById('voir-messages');
+  const etat = document.getElementById('etat-messages');
+  const liste = document.getElementById('liste-messages');
+  const formulaire = document.getElementById('formulaire-message');
+  if (!window.supabase) return;
+  const client = window.proxiGoClient;
+  if (!client) return;
+  async function utilisateur() {
+    const {data, error} = await client.auth.getUser();
+    if (error) return null;
+    return data.user;
+  }
+  client.auth.onAuthStateChange((_event, session) => { section.hidden = !session; });
+  bouton.addEventListener('click', async () => {
+    bouton.disabled = true;
+    etat.textContent = 'Chargement…';
+    try {
+      const user = await utilisateur();
+      if (!user) throw new Error('Connecte-toi d’abord.');
+      const {data, error} = await client.from('messages')
+        .select('sender_id,receiver_id,content,created_at')
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+        .order('created_at', {ascending:false}).limit(50);
+      if (error) throw error;
+      liste.replaceChildren();
+      for (const message of data) {
+        const p = document.createElement('p');
+        p.textContent = `${message.sender_id === user.id ? 'Envoyé' : 'Reçu'} : ${message.content}`;
+        liste.append(p);
+      }
+      etat.textContent = data.length ? '' : 'Aucun message pour le moment.';
+    } catch (e) { etat.textContent = 'Impossible de charger les messages : ' + e.message; }
+    finally { bouton.disabled = false; }
+  });
+  formulaire.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = formulaire.querySelector('button');
+    button.disabled = true;
+    try {
+      const user = await utilisateur();
+      if (!user) throw new Error('Connecte-toi d’abord.');
+      const valeurs = new FormData(formulaire);
+      const {error} = await client.from('messages').insert({
+        sender_id:user.id,
+        receiver_id:String(valeurs.get('receiver_id')).trim(),
+        content:String(valeurs.get('content')).trim()
+      });
+      if (error) throw error;
+      formulaire.reset();
+      etat.textContent = 'Message envoyé.';
+    } catch(e) {etat.textContent = 'Envoi impossible : ' + e.message;}
+    finally {button.disabled = false;}
+  });
+})();
+</script>
+  
+<section id="resultats-categorie">
+  <h2>Prestataires et demandes</h2>
+  <div id="prestataires-categorie"></div>
+  <div id="demandes-categorie"></div>
+</section>
+
+
+
+ <script>
+(() => {
+  const client = window.proxiGoClient;
+  if (!client) return;
+
+  const ancien = document.getElementById('messagerie');
+  const section = ancien.cloneNode(false);
+  ancien.replaceWith(section);
+
+  section.innerHTML = `
+    <h2>💬 Messagerie Taskivoo</h2>
+    <button class="button" id="charger-conversations">
+      Afficher mes conversations
+    </button>
+    <p id="etat-conversations" role="status"></p>
+    <div id="conversations"></div>
+  `;
+
+  const liste = section.querySelector('#conversations');
+  const etat = section.querySelector('#etat-conversations');
+  const bouton = section.querySelector('#charger-conversations');
+  let compte = null;
+  let version = 0;
+
+  client.auth.onAuthStateChange((_event, session) => {
+    const nouveau = session?.user?.id ?? null;
+    if (nouveau !== compte) {
+      version++;
+      liste.replaceChildren();
+      etat.textContent = '';
+      bouton.disabled = false;
+    }
+    compte = nouveau;
+    section.hidden = !compte;
+  });
+
+  bouton.onclick = async () => {
+    if (!compte) return;
+    const user = compte;
+    const operation = ++version;
+    bouton.disabled = true;
+    liste.replaceChildren();
+    etat.textContent = 'Chargement…';
+
+    try {
+      const {data, error} = await client
+        .from('bookings')
+        .select('id,request_id,client_id,provider_id,status,agreed_price')
+        .or(`client_id.eq.${user},provider_id.eq.${user}`)
+        .in('status', ['confirmed', 'completed']);
+
+      if (error) throw error;
+      if (operation !== version) return;
+
+      etat.textContent = data.length
+        ? 'Choisis une conversation.'
+        : 'Aucune conversation disponible.';
+
+      for (const reservation of data) {
+        const destinataire = reservation.client_id === user
+          ? reservation.provider_id
+          : reservation.client_id;
+
+        const carte = document.createElement('article');
+        carte.className = 'service';
+
+        const titre = document.createElement('h3');
+        titre.textContent = 'Réservation n° ' + reservation.id;
+
+        const ouvrir = document.createElement('button');
+        ouvrir.className = 'button';
+        ouvrir.textContent = 'Envoyer un message';
+
+        const zone = document.createElement('div');
+        zone.hidden = true;
+
+        const historique = document.createElement('div');
+        const formulaire = document.createElement('form');
+
+        formulaire.innerHTML = `
+          <textarea name="content" rows="3"
+            placeholder="Écris ton message" required></textarea>
+          <button class="button" type="submit">Envoyer</button>
+          <p role="status"></p>
+        `;
+
+        const info = formulaire.querySelector('[role="status"]');
+        const envoyer = formulaire.querySelector('button');
+
+        async function actualiser() {
+          const {data, error} = await client.from('messages')
+            .select('sender_id,content,created_at')
+            .eq('request_id', reservation.request_id)
+            .order('created_at', {ascending: false})
+            .limit(50);
+
+          if (operation !== version) return;
+          if (error) {
+            info.textContent = 'Lecture impossible : ' + error.message;
+            return;
+          }
+
+          historique.replaceChildren();
+
+          for (const message of data.reverse()) {
+            const p = document.createElement('p');
+            p.textContent =
+              (message.sender_id === user ? 'Moi : ' : 'Reçu : ')
+              + message.content;
+            historique.append(p);
+          }
+        }
+
+        ouvrir.onclick = async () => {
+          zone.hidden = false;
+          await actualiser();
+        };
+
+        formulaire.onsubmit = async (event) => {
+          event.preventDefault();
+          if (compte !== user || operation !== version) return;
+
+          const contenu = formulaire.elements.content.value.trim();
+          if (!contenu) return;
+
+          envoyer.disabled = true;
+
+          try {
+            const {error} = await client.from('messages').insert({
+              request_id: reservation.request_id,
+              sender_id: user,
+              receiver_id: destinataire,
+              content: contenu
+            });
+
+            if (error) throw error;
+            if (operation !== version) return;
+
+            formulaire.reset();
+            info.textContent = 'Message envoyé.';
+            await actualiser();
+          } catch (e) {
+            info.textContent = 'Envoi impossible : ' + e.message;
+          } finally {
+            envoyer.disabled = false;
+          }
+        };
+
+        zone.append(historique, formulaire);
+        carte.append(titre, ouvrir, zone);
+        if (reservation.client_id === user && reservation.status === 'confirmed') window.taskivooPayment(carte,reservation.id,'standard',user,()=>operation===version && compte===user);
+        liste.append(carte);
+      }
+    } catch (e) {
+      if (operation === version) {
+        etat.textContent = 'Erreur : ' + e.message;
+      }
+    } finally {
+      if (operation === version) bouton.disabled = false;
+    }
+  };
+})();
+</script> <script>
+(() => {
+  const client = window.proxiGoClient;
+  if (!client) return;
+
+  const section = document.createElement('section');
+  section.className = 'service';
+  section.style.cssText = 'max-width:650px;margin:25px auto;';
+  section.hidden = true;
+
+  section.innerHTML = `
+    <details id="bloc-prestataire">
+      <summary class="button">Publier un service</summary>
+      <h2>Proposer mes services</h2>
+
+      <form>
+        <p><label>Titre du service<br>
+          <input name="title" required>
+        </label></p>
+
+        <p><label>Catégorie<br>
+          <select name="category_id" required>
+            <option value="">Choisir une catégorie</option>
+          </select>
+        </label></p>
+
+        <p><label>Ville<br>
+          <input name="city" required>
+        </label></p>
+
+        <p><label>Description<br>
+          <textarea name="description" rows="4" required></textarea>
+        </label></p>
+
+        <p><label>Tarif horaire en euros<br>
+          <input name="hourly_rate" type="number"
+            min="0.01" step="0.01" required>
+        </label></p>
+
+        <button class="button" type="submit" disabled>
+          Publier mon service
+        </button>
+
+        <p role="status"></p>
+      </form>
+    </details>
+  `;
+
+  document.getElementById('services').before(section);
+
+  const formulaire = section.querySelector('form');
+  const categories = formulaire.elements.category_id;
+  const bouton = formulaire.querySelector('button');
+  const etat = formulaire.querySelector('[role="status"]');
+
+  let compte = null;
+  let version = 0;
+
+  async function verifierCompte(id, operation) {
+    const {data, error} = await client.from('profiles')
+      .select('account_type')
+      .eq('id', id)
+      .single();
+
+    if (operation !== version) return;
+    if (error || data.account_type !== 'provider') return;
+
+    compte = id;
+    section.hidden = false;
+
+    const resultat = await client.from('categories')
+      .select('id,name_fr')
+      .order('name_fr');
+
+    if (operation !== version) return;
+
+    if (resultat.error) {
+      etat.textContent = 'Impossible de charger les catégories.';
+      return;
+    }
+
+    categories.replaceChildren(
+      new Option('Choisir une catégorie', '')
+    );
+
+    for (const categorie of resultat.data) {
+      categories.add(new Option(
+        categorie.name_fr, categorie.id
+      ));
+    }
+
+    bouton.disabled = false;
+  }
+
+  client.auth.onAuthStateChange((_event, session) => {
+    const operation = ++version;
+    compte = null;
+    section.hidden = true;
+    bouton.disabled = true;
+    formulaire.reset();
+    etat.textContent = '';
+
+    if (session) {
+      setTimeout(() => {
+        verifierCompte(session.user.id, operation);
+      }, 0);
+    }
+  });
+
+  formulaire.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!compte || bouton.disabled) return;
+
+    const operation = version;
+    const valeurs = new FormData(formulaire);
+
+    const titre = valeurs.get('title').trim();
+    const ville = valeurs.get('city').trim();
+    const description = valeurs.get('description').trim();
+
+    if (!titre || !ville || !description) {
+      etat.textContent = 'Complète tous les champs.';
+      return;
+    }
+
+    bouton.disabled = true;
+    etat.textContent = 'Publication en cours…';
+
+    try {
+      const {error} = await client.from('provider_services')
+        .insert({
+          provider_id: compte,
+          category_id: Number(valeurs.get('category_id')),
+          title: titre,
+          city: ville,
+          description: description,
+          hourly_rate: Number(valeurs.get('hourly_rate')),
+          is_active: true
+        });
+
+      if (error) throw error;
+      if (operation !== version) return;
+
+      formulaire.reset();
+      etat.textContent = 'Ton service a bien été publié !';
+
+    } catch (e) {
+      if (operation === version) {
+        etat.textContent = 'Publication impossible : ' + e.message;
+      }
+    } finally {
+      if (operation === version) bouton.disabled = false;
+    }
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const client = window.proxiGoClient;
+  if (!client) return;
+
+  const section = document.createElement('section');
+  section.className = 'service';
+  section.style.cssText = 'max-width:650px;margin:25px auto;';
+  section.hidden = true;
+
+  section.innerHTML = `
+    <h2>Mes services</h2>
+    <button class="button" type="button">
+      Afficher mes services
+    </button>
+    <p role="status"></p>
+    <div></div>
+  `;
+
+  document.getElementById('services').before(section);
+
+  const bouton = section.querySelector('button');
+  const etat = section.querySelector('[role="status"]');
+  const liste = section.querySelector('div');
+
+  let compte = null;
+  let version = 0;
+
+  client.auth.onAuthStateChange((_event, session) => {
+    const operation = ++version;
+    compte = null;
+    section.hidden = true;
+    liste.replaceChildren();
+    etat.textContent = '';
+    bouton.disabled = false;
+
+    if (!session) return;
+
+    setTimeout(async () => {
+      const {data, error} = await client.from('profiles')
+        .select('account_type')
+        .eq('id', session.user.id)
+        .single();
+
+      if (operation !== version) return;
+      if (error || data?.account_type !== 'provider') return;
+
+      compte = session.user.id;
+      section.hidden = false;
+    }, 0);
+  });
+
+  async function charger() {
+    if (!compte) return;
+
+    const utilisateur = compte;
+    const operation = version;
+
+    bouton.disabled = true;
+    etat.textContent = 'Chargement…';
+    liste.replaceChildren();
+
+    try {
+      const {data, error} = await client
+        .from('provider_services')
+        .select('id,title,description,city,hourly_rate,is_active')
+        .eq('provider_id', utilisateur);
+
+      if (operation !== version) return;
+      if (error) throw error;
+
+      etat.textContent = data.length
+        ? ''
+        : 'Tu n’as encore publié aucun service.';
+
+      for (const service of data) {
+        const carte = document.createElement('article');
+        carte.className = 'service';
+
+        carte.innerHTML = `
+          <h3></h3>
+          <p class="statut"></p>
+          <form>
+            <p><label>Titre<br>
+              <input name="title" required>
+            </label></p>
+            <p><label>Ville<br>
+              <input name="city" required>
+            </label></p>
+            <p><label>Description<br>
+              <textarea name="description" rows="4" required></textarea>
+            </label></p>
+            <p><label>Tarif horaire (€)<br>
+              <input name="hourly_rate" type="number"
+                min="0.01" step="0.01" required>
+            </label></p>
+            <button class="button" type="submit">
+              Enregistrer les modifications
+            </button>
+          </form>
+          <button class="button basculer" type="button"></button>
+          <button class="button supprimer" type="button"
+            style="background:#c62828">
+            Supprimer
+          </button>
+          <p role="status"></p>
+        `;
+
+        carte.querySelector('h3').textContent = service.title;
+
+        carte.querySelector('.statut').textContent =
+          service.is_active ? '🟢 Actif' : '⚪ Désactivé';
+
+        const formulaire = carte.querySelector('form');
+        const basculer = carte.querySelector('.basculer');
+        const supprimer = carte.querySelector('.supprimer');
+        const message = carte.querySelector('[role="status"]');
+
+        formulaire.elements.title.value = service.title;
+        formulaire.elements.city.value = service.city || '';
+        formulaire.elements.description.value = service.description || '';
+        formulaire.elements.hourly_rate.value = service.hourly_rate ?? '';
+
+        basculer.textContent = service.is_active
+          ? 'Désactiver'
+          : 'Réactiver';
+
+        async function modifier(valeurs, effacer = false) {
+          if (operation !== version || compte !== utilisateur) return;
+
+          const boutons = carte.querySelectorAll('button');
+          boutons.forEach(b => b.disabled = true);
+          bouton.disabled = true;
+          message.textContent = 'Enregistrement…';
+
+          try {
+            const table = client.from('provider_services');
+
+            const requete = effacer
+              ? table.delete()
+              : table.update(valeurs);
+
+            const {data, error} = await requete
+              .eq('id', service.id)
+              .eq('provider_id', utilisateur)
+              .select('id');
+
+            if (operation !== version) return;
+            if (error) throw error;
+            if (!data?.length) {
+              throw new Error('Modification non confirmée.');
+            }
+
+            await charger();
+
+          } catch (e) {
+            if (operation !== version) return;
+            message.textContent = 'Erreur : ' + e.message;
+          } finally {
+            if (operation === version) {
+              boutons.forEach(b => b.disabled = false);
+              bouton.disabled = false;
+            }
+          }
+        }
+
+        formulaire.onsubmit = async event => {
+          event.preventDefault();
+
+          const champs = new FormData(formulaire);
+          const titre = champs.get('title').trim();
+          const ville = champs.get('city').trim();
+          const description = champs.get('description').trim();
+          const tarif = Number(champs.get('hourly_rate'));
+
+          if (!titre || !ville || !description ||
+              !Number.isFinite(tarif) || tarif <= 0) {
+            message.textContent = 'Vérifie tous les champs.';
+            return;
+          }
+
+          await modifier({
+            title: titre,
+            city: ville,
+            description: description,
+            hourly_rate: tarif
+          });
+        };
+
+        basculer.onclick = () => {
+          modifier({is_active: !service.is_active});
+        };
+
+        supprimer.onclick = () => {
+          if (confirm('Supprimer définitivement ce service ?')) {
+            modifier(null, true);
+          }
+        };
+
+        liste.append(carte);
+      }
+
+    } catch (e) {
+      if (operation === version) {
+        etat.textContent = 'Erreur : ' + e.message;
+      }
+    } finally {
+      if (operation === version) bouton.disabled = false;
+    }
+  }
+
+  bouton.onclick = charger;
+})();
+</script>
+
+<script>
+(() => {
+  const client = window.proxiGoClient;
+  if (!client) return;
+
+  const section = document.createElement('section');
+  section.className = 'service';
+  section.style.cssText = 'max-width:650px;margin:25px auto;text-align:center;';
+  section.hidden = true;
+
+  section.innerHTML = `
+    <h2></h2>
+    <button class="button" type="button">
+      Afficher mes réservations
+    </button>
+    <p role="status"></p>
+    <div></div>
+  `;
+
+  document.getElementById('services').before(section);
+
+  const titre = section.querySelector('h2');
+  const bouton = section.querySelector('button');
+  const etat = section.querySelector('[role="status"]');
+  const liste = section.querySelector('div');
+
+  let compte = null;
+  let role = null;
+  let version = 0;
+  const pastille = document.createElement('span');
+  pastille.style.cssText = 'background:#b91c1c;color:white;border-radius:20px;padding:3px 9px;margin-left:8px;font-weight:bold;';
+  pastille.hidden = true;
+  pastille.setAttribute('aria-live', 'polite');
+  bouton.append(pastille);
+  let notificationTour = 0;
+  async function actualiserNotifications() {
+    if (!compte || section.hidden || document.hidden) return;
+    const utilisateur = compte, operation = version, tour = ++notificationTour;
+    const valide = () => operation === version && compte === utilisateur && tour === notificationTour;
+    const requete = () => client.from('direct_booking_messages')
+      .select('id', {count:'exact', head:true}).neq('sender_id', utilisateur).is('read_at', null);
+    try {
+      const resultat = await requete();
+      if (!valide()) return;
+      if (!resultat.error) {
+        pastille.textContent = String(resultat.count || 0);
+        pastille.hidden = !resultat.count;
+        pastille.setAttribute('aria-label', (resultat.count || 0) + ' messages non lus');
+      }
+      for (const badge of liste.querySelectorAll('[data-notification-booking]')) {
+        const r = await requete().eq('booking_id', badge.dataset.notificationBooking);
+        if (!valide()) return;
+        if (!r.error && badge.isConnected) {
+          badge.textContent = String(r.count || 0);
+          badge.hidden = !r.count;
+          badge.setAttribute('aria-label', (r.count || 0) + ' messages non lus');
+        }
+      }
+    } catch (e) { console.warn('Notifications Taskivoo', e); }
+  }
+  setInterval(actualiserNotifications, 10000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiserNotifications(); });
+
+  const statuts = {
+    pending: 'En attente',
+    accepted: 'Acceptée',
+    rejected: 'Refusée',
+    completed: 'Terminée',
+    cancelled: 'Annulée'
+  };
+
+  const zone = document.getElementById('prestataires-categorie');
+
+  function actualiserBoutons() {
+    zone.querySelectorAll('.reservation-directe')
+      .forEach(element => {
+        element.hidden = role !== 'client';
+      });
+  }
+
+  client.auth.onAuthStateChange((_event, session) => {
+    const operation = ++version;
+    compte = null;
+    role = null;
+    pastille.hidden = true;
+    pastille.textContent = "";
+    section.hidden = true;
+    liste.replaceChildren();
+    etat.textContent = '';
+    bouton.disabled = false;
+
+    zone.querySelectorAll('.reservation-directe form')
+      .forEach(form => {
+        form.reset();
+        form.hidden = true;
+        form.querySelector('button').disabled = false;
+        form.querySelector('[role="status"]').textContent = '';
+      });
+
+    actualiserBoutons();
+
+    if (!session) return;
+
+    setTimeout(async () => {
+      const {data, error} = await client.from('profiles')
+        .select('account_type')
+        .eq('id', session.user.id)
+        .single();
+
+      if (operation !== version || error) return;
+
+      compte = session.user.id;
+      role = data.account_type;
+
+      if (!['client', 'provider'].includes(role)) return;
+
+      titre.textContent = role === 'provider'
+        ? 'Réservations reçues'
+        : 'Mes réservations';
+
+      section.hidden = false;
+      actualiserBoutons();
+      actualiserNotifications();
+    }, 0);
+  });
+
+  async function charger() {
+    if (!compte || bouton.disabled) return;
+
+    const operation = version;
+    const utilisateur = compte;
+    const typeCompte = role;
+
+    bouton.disabled = true;
+    liste.replaceChildren();
+    etat.textContent = 'Chargement…';
+
+    try {
+      const {data, error} = await client
+        .from('direct_bookings')
+        .select('id,service_title,hourly_rate,requested_date,message,status,pricing_type,estimated_hours,fixed_price,agreed_price,free_visit_requested,free_visit_confirmed,free_visit_date,quote_accepted_at')
+        .eq(typeCompte === 'provider'
+          ? 'provider_id' : 'client_id', utilisateur)
+        .order('created_at', {ascending:false});
+
+      if (operation !== version) return;
+      if (error) throw error;
+
+      etat.textContent = data.length
+        ? ''
+        : 'Aucune réservation pour le moment.';
+
+      for (const reservation of data) {
+        const carte = document.createElement('article');
+        carte.className = 'service';
+
+        const nom = document.createElement('h3');
+        nom.textContent = reservation.service_title;
+
+        const prix = document.createElement('p');
+        prix.textContent = Number(reservation.hourly_rate)
+          .toLocaleString('fr-BE', {
+            style:'currency',
+            currency:'EUR'
+          }) + '/heure';
+
+        const date = document.createElement('p');
+        date.textContent = new Date(reservation.requested_date)
+          .toLocaleString('fr-BE');
+
+        const texte = document.createElement('p');
+        texte.textContent = reservation.message || '';
+
+        const statut = document.createElement('p');
+        statut.textContent = statuts[reservation.status]
+          || reservation.status;
+
+        carte.append(nom, prix, date, texte, statut);
+        if (reservation.status === 'accepted') window.taskivooDirect(carte,reservation,typeCompte,utilisateur,()=>operation===version && compte===utilisateur,charger);
+
+        function ajouterMessagerie() {
+          if (carte.querySelector('.discussion-directe')) return;
+          const bloc = document.createElement('details');
+          bloc.className = 'discussion-directe';
+          bloc.innerHTML = `
+            <summary class="button">💬 Envoyer un message</summary>
+            <div class="historique" style="text-align:left;max-height:350px;overflow:auto;overflow-wrap:anywhere"></div>
+            <form>
+              <p><label>Ton message<br><textarea name="content" rows="3" maxlength="5000" required></textarea></label></p>
+              <button class="button" type="submit">Envoyer</button>
+              <p role="status"></p>
+            </form>`;
+          const badge = document.createElement('span');
+          badge.dataset.notificationBooking = String(reservation.id);
+          badge.style.cssText = pastille.style.cssText;
+          badge.hidden = true;
+          badge.setAttribute('aria-live', 'polite');
+          bloc.querySelector('summary').append(badge);
+          const historique = bloc.querySelector('.historique');
+          const form = bloc.querySelector('form');
+          const envoyer = form.querySelector('button');
+          const info = form.querySelector('[role="status"]');
+          let lecture = 0;
+          let minuterie = null;
+          const valide = () => operation === version && compte === utilisateur && carte.isConnected;
+          function arreter() { clearInterval(minuterie); minuterie = null; }
+          async function actualiser() {
+            if (!valide() || !bloc.open) { arreter(); return; }
+            if (document.hidden) return;
+            const tour = ++lecture;
+            try {
+              const {data, error} = await client.from('direct_booking_messages')
+                .select('id,sender_id,content,created_at,read_at')
+                .eq('booking_id', reservation.id).order('id', {ascending:false}).limit(100);
+              if (!valide() || !bloc.open || tour !== lecture) return;
+              if (error) throw error;
+              const lignes = data.reverse().map(message => {
+                const p = document.createElement('p');
+                p.style.whiteSpace = 'pre-wrap';
+                p.textContent = (message.sender_id === utilisateur ? 'Moi' : 'Reçu') + ' · ' + new Date(message.created_at).toLocaleString('fr-BE') + '\n' + message.content;
+                return p;
+              });
+              historique.replaceChildren(...lignes);
+              if (!lignes.length) historique.textContent = 'Aucun message pour le moment.';
+              if (!document.hidden && historique.getBoundingClientRect().bottom > 0 && historique.getBoundingClientRect().top < window.innerHeight && data.some(m => m.sender_id !== utilisateur && !m.read_at)) {
+                const resultat = await client.rpc('marquer_messages_lus', {p_booking_id: reservation.id});
+                if (!valide() || !bloc.open || tour !== lecture) return;
+                if (resultat.error) console.warn('Lecture non enregistrée', resultat.error);
+                else actualiserNotifications();
+              }
+            } catch (e) {
+              if (valide() && tour === lecture) historique.textContent = 'Lecture impossible. Réessaie dans quelques secondes.';
+            }
+          }
+          bloc.addEventListener('toggle', () => {
+            arreter();
+            if (bloc.open && valide()) {
+              actualiser();
+              minuterie = setInterval(actualiser, 5000);
+            } else { lecture++; historique.replaceChildren(); }
+          });
+          form.onsubmit = async event => {
+            event.preventDefault();
+            if (!valide() || envoyer.disabled) return;
+            const contenu = form.elements.content.value.trim();
+            if (!contenu) return;
+            envoyer.disabled = true;
+            info.textContent = 'Envoi en cours…';
+            try {
+              const {error} = await client.from('direct_booking_messages').insert({
+                booking_id: reservation.id, sender_id: utilisateur, content: contenu
+              });
+              if (!valide()) return;
+              if (error) throw error;
+              form.reset();
+              info.textContent = 'Message envoyé.';
+              await actualiser();
+            } catch (e) {
+              if (valide()) info.textContent = 'Envoi impossible. Vérifie la réservation et réessaie.';
+            } finally { envoyer.disabled = false; }
+          };
+          carte.append(bloc);
+          if (carte.isConnected) actualiserNotifications();
+        }
+        if (['accepted','completed'].includes(reservation.status)) ajouterMessagerie();
+
+        async function ajouterAvis() {
+          if (carte.querySelector('.avis-direct')) return;
+          const bloc = document.createElement('div');
+          bloc.className = 'avis-direct';
+          bloc.textContent = 'Vérification de ton avis…';
+          carte.append(bloc);
+          const valide = () => operation === version && compte === utilisateur && carte.isConnected;
+          function afficherAvis(note, commentaire) {
+            const titreAvis = document.createElement('h4');
+            titreAvis.textContent = 'Avis déjà publié';
+            const etoiles = document.createElement('p');
+            etoiles.textContent = '★'.repeat(note) + '☆'.repeat(5-note) + ' — ' + note + '/5';
+            const texteAvis = document.createElement('p');
+            texteAvis.style.overflowWrap = 'anywhere';
+            texteAvis.textContent = commentaire || '';
+            const merci = document.createElement('p');
+            merci.textContent = 'Merci pour ton avis !';
+            bloc.replaceChildren(titreAvis, etoiles, texteAvis, merci);
+          }
+          try {
+            const {data,error} = await client.rpc('mon_avis_direct', {p_reservation_id:reservation.id});
+            if (!valide()) return;
+            if (error || !Array.isArray(data)) throw error || new Error('Réponse invalide');
+            if (data.length) { afficherAvis(data[0].note, data[0].commentaire); return; }
+          } catch {
+            if (valide()) bloc.textContent = 'Impossible de vérifier ton avis. Actualise tes réservations pour réessayer.';
+            return;
+          }
+          const form = document.createElement('form');
+          form.innerHTML = `<h4>Noter la prestation</h4>
+            <p><label>Note <select name="note" required><option value="">Choisir</option><option value="1">★ 1/5</option><option value="2">★★ 2/5</option><option value="3">★★★ 3/5</option><option value="4">★★★★ 4/5</option><option value="5">★★★★★ 5/5</option></select></label></p>
+            <p><label>Commentaire public (facultatif)<br><textarea name="commentaire" maxlength="2000" rows="3"></textarea></label></p>
+            <p>Ne partage pas de coordonnées ou d’informations privées.</p>
+            <button class="button" type="submit">Publier mon avis</button><p role="status"></p>`;
+          const action = form.querySelector('button');
+          const info = form.querySelector('[role="status"]');
+          form.onsubmit = async event => {
+            event.preventDefault();
+            if (operation !== version || !carte.isConnected || action.disabled) return;
+            if (!confirm('Publier cet avis public ? Un seul avis est autorisé par réservation.')) return;
+            action.disabled = true;
+            try {
+              const {data,error} = await client.rpc('publier_avis_direct', {p_reservation_id:reservation.id,p_note:Number(form.elements.note.value),p_commentaire:form.elements.commentaire.value.trim() || null});
+              if (operation !== version || !carte.isConnected) return;
+              if (error) throw error;
+              if (!data) {
+                bloc.remove();
+                await ajouterAvis();
+                return;
+              }
+              afficherAvis(Number(form.elements.note.value), form.elements.commentaire.value.trim());
+            } catch {info.textContent = 'Publication impossible. Réessaie.'; action.disabled = false;}
+          };
+          bloc.replaceChildren(form);
+        }
+        if (typeCompte === 'client' && reservation.status === 'completed') ajouterAvis();
+        if (typeCompte === 'client' && reservation.status === 'accepted' && reservation.quote_accepted_at) {
+          const terminer = document.createElement('button');
+          terminer.type = 'button'; terminer.className = 'button'; terminer.textContent = 'Terminer la prestation';
+          const info = document.createElement('p'); info.setAttribute('role','status');
+          terminer.onclick = async () => {
+            if (operation !== version || !carte.isConnected || terminer.disabled) return;
+            if (new Date(reservation.requested_date).getTime() > Date.now()) {info.textContent = 'Attends la date du rendez-vous.'; return;}
+            if (!confirm('Confirmes-tu que la prestation a réellement été terminée ?')) return;
+            terminer.disabled = true;
+            try {
+              const {data,error} = await client.rpc('terminer_reservation_directe',{p_reservation_id:reservation.id});
+              if (operation !== version || !carte.isConnected) return;
+              if (error) throw error;
+              if (!data) throw new Error('Non confirmé');
+              reservation.status = 'completed'; statut.textContent = statuts.completed;
+              terminer.remove(); info.textContent = 'Prestation terminée.'; ajouterAvis();
+            } catch {info.textContent = 'Impossible de terminer. Actualise tes réservations et réessaie.'; terminer.disabled = false;}
+          };
+          carte.append(terminer,info);
+        }
+
+
+        if (typeCompte === 'provider' &&
+            reservation.status === 'pending') {
+
+          const actions = document.createElement('div');
+          const info = document.createElement('p');
+          info.setAttribute('role', 'status');
+
+          for (const decision of ['accepted', 'rejected']) {
+            const action = document.createElement('button');
+            action.className = 'button';
+            action.type = 'button';
+            action.textContent = decision === 'accepted'
+              ? 'Accepter' : 'Refuser';
+
+            action.onclick = async () => {
+              if (operation !== version || !carte.isConnected) return;
+              if (!confirm(action.textContent + ' cette réservation ?')) return;
+
+              actions.querySelectorAll('button')
+                .forEach(b => b.disabled = true);
+
+              try {
+                const {data, error} = await client.rpc(
+                  'repondre_reservation_directe', {
+                    p_reservation_id: reservation.id,
+                    p_decision: decision
+                  }
+                );
+
+                if (operation !== version) return;
+                if (error) throw error;
+                if (!data) throw new Error('Réponse non confirmée. Actualise la liste.');
+
+                statut.textContent = statuts[decision];
+                actions.remove();
+                info.textContent = 'Réponse enregistrée.';
+                 if (decision === 'accepted') ajouterMessagerie();
+
+              } catch(e) {
+                if (operation !== version) return;
+                info.textContent = e.message;
+                actions.querySelectorAll('button')
+                  .forEach(b => b.disabled = false);
+              }
+            };
+
+            actions.append(action);
+          }
+
+          carte.append(actions, info);
+        }
+
+        liste.append(carte);
+      }
+      actualiserNotifications();
+
+    } catch(e) {
+      if (operation === version) {
+        etat.textContent = 'Erreur : ' + e.message;
+      }
+    } finally {
+      if (operation === version) bouton.disabled = false;
+    }
+  }
+
+  bouton.onclick = charger;
+
+  let recherche = 0;
+
+  async function ajouterReservations() {
+    const operation = ++recherche;
+
+    const articles = [...zone.querySelectorAll('article')];
+
+    if (!articles.length) return;
+
+    for (const article of articles) {
+      if (!article.isConnected || article.querySelector('.reservation-directe') || !article.dataset.serviceId) continue;
+      const service = {id: article.dataset.serviceId};
+      const bloc = document.createElement('div');
+      bloc.className = 'reservation-directe';
+      bloc.hidden = role !== 'client';
+
+      bloc.innerHTML = `
+        <button class="button" type="button">
+          Réserver ce service
+        </button>
+        <form hidden>
+          <p><label>Date et heure souhaitées<br>
+            <input name="date" type="datetime-local" required>
+          </label></p>
+          <p><label>Ton message<br>
+            <textarea name="message" rows="3"></textarea>
+          </label></p>
+          <p>Le prix total reste à convenir avec le prestataire.</p>
+          <button class="button" type="submit">
+            Envoyer ma réservation
+          </button>
+          <p role="status"></p>
+        </form>
+      `;
+
+      const formulaire = bloc.querySelector('form');
+      const envoyer = formulaire.querySelector('button');
+      const info = formulaire.querySelector('[role="status"]');
+
+      bloc.querySelector('button').onclick = () => {
+        formulaire.hidden = !formulaire.hidden;
+      };
+
+      formulaire.onsubmit = async event => {
+        event.preventDefault();
+
+        if (role !== 'client' || !compte || envoyer.disabled) return;
+
+        const operationCompte = version;
+        const date = new Date(formulaire.elements.date.value);
+
+        if (!Number.isFinite(date.getTime()) ||
+            date.getTime() <= Date.now()) {
+          info.textContent = 'Choisis une date future.';
+          return;
+        }
+
+        envoyer.disabled = true;
+        info.textContent = 'Envoi en cours…';
+
+        try {
+          const {data, error} = await client.rpc(
+            'reserver_service', {
+              p_service_id: service.id,
+              p_date: date.toISOString(),
+              p_message: formulaire.elements.message.value.trim()
+            }
+          );
+
+          if (operationCompte !== version) return;
+          if (error) throw error;
+          if (data == null) throw new Error('Réservation non confirmée.');
+
+          formulaire.reset();
+          info.textContent = 'Réservation envoyée ! En attente du prestataire.';
+          await charger();
+
+        } catch(e) {
+          if (operationCompte === version) {
+            info.textContent = 'Erreur : ' + e.message;
+          }
+        } finally {
+          if (operationCompte === version) envoyer.disabled = false;
+        }
+      };
+
+      article.append(bloc);
+    }
+  }
+
+  const observer = new MutationObserver(() => {
+    ajouterReservations().catch(console.error);
+  });
+
+  observer.observe(zone, {childList:true});
+
+  ajouterReservations().catch(console.error);
+})();
+</script>
+<script>
+(() => {
+  const client = window.proxiGoClient;
+  if (!client) return;
+  const section = document.createElement('section');
+  section.className = 'service';
+  section.style.cssText = 'max-width:650px;margin:25px auto;';
+  section.hidden = true;
+  section.innerHTML = `<h2>Mes paiements</h2><p>Stripe — mode test, aucun paiement réel.</p><button type="button" class="button">Configurer mes paiements</button><p role="status"></p>`;
+  document.getElementById('services').before(section);
+  const bouton = section.querySelector('button');
+  const info = section.querySelector('[role="status"]');
+  let version = 0;
+  let compte = null;
+  client.auth.onAuthStateChange((_event, session) => {
+    const tour = ++version;
+    compte = null; section.hidden = true; bouton.disabled = true; info.textContent = '';
+    if (!session) return;
+    setTimeout(async () => {
+      const {data,error} = await client.from('profiles').select('account_type').eq('id',session.user.id).single();
+      if (tour !== version || error || data?.account_type !== 'provider') return;
+      compte = session.user.id; section.hidden = false; bouton.disabled = false;
+    },0);
+  });
+  bouton.onclick = async () => {
+    if (!compte || bouton.disabled) return;
+    const tour = version;
+    bouton.disabled = true; info.textContent = 'Connexion à Stripe…';
+    try {
+      const {data: auth,error: authError} = await client.auth.getSession();
+      if (authError || auth.session?.user.id !== compte || tour !== version) throw new Error('Reconnecte-toi.');
+      const {data,error} = await client.functions.invoke('stripe-connect',{body:{},headers:{Authorization:'Bearer '+auth.session.access_token}});
+      if (tour !== version) return;
+      if (error) throw error;
+      if (data?.status === 'active') { info.textContent = 'Compte Stripe actif.'; return; }
+      const url = new URL(data?.url);
+      if (url.protocol !== 'https:' || url.hostname !== 'connect.stripe.com') throw new Error('Lien Stripe invalide.');
+      window.location.assign(url.href);
+    } catch (e) {
+      if (tour === version) info.textContent = 'Configuration Stripe impossible : '+e.message;
+    } finally { if (tour === version) bouton.disabled = false; }
+  };
+})();
+</script>
+<footer class="site-footer">Taskivoo · Les services de proximité en Belgique</footer>
+<script>
+(() => {
+ const client = window.proxiGoClient;
+ if (!client) return;
+ const section = document.createElement('section');
+ section.className = 'service'; section.style.cssText='max-width:650px;margin:20px auto;text-align:center'; section.hidden=true;
+ section.innerHTML = `<h2>Mes abonnements</h2><div class="plans"></div><p role="status"></p>`;
+ document.getElementById('bloc-connexion').after(section);
+ const plans=section.querySelector('.plans'), info=section.querySelector('[role="status"]');
+ let version=0;
+ client.auth.onAuthStateChange((_event,session)=>{
+ const v=++version; section.hidden=true; plans.replaceChildren(); info.textContent='';
+ if(!session)return;
+ setTimeout(async()=>{
+ const {data,error}=await client.from('profiles').select('account_type').eq('id',session.user.id).single();
+ if(v!==version||error||!data)return;
+ if(data.account_type!=='client')return;
+ section.hidden=false;
+ const labels={client_plus_quarterly:'Client Plus trimestriel',client_plus_annual:'Client Plus annuel'};
+ async function verifierAbonnement(){
+   const {data,error}=await client.from('subscriptions').select('plan_code,status,period_start,period_end').eq('user_id',session.user.id).in('plan_code',Object.keys(labels));
+   if(error)throw error;
+   const now=Date.now();
+   return data.find(r=>['active','trialing','past_due','unpaid','incomplete','paused'].includes(r.status)) || data.find(r=>r.status==='pending' && Date.parse(r.period_end)>now);
+ }
+ function afficherAbonnement(r){
+   plans.replaceChildren();
+   const actif=['active','trialing'].includes(r.status)&&Date.parse(r.period_start)<=Date.now()&&Date.parse(r.period_end)>Date.now();
+   info.textContent=labels[r.plan_code]+(actif?' — Abonnement actif jusqu’au '+new Date(r.period_end).toLocaleDateString('fr-BE'):' — Abonnement existant : vérification nécessaire.');
+ }
+ info.textContent='Vérification de ton abonnement…';
+ try{
+   const existant=await verifierAbonnement();
+   if(v!==version)return;
+   if(existant){afficherAbonnement(existant);return;}
+   info.textContent='Client Standard — aucun abonnement Plus actif.';
+ }catch(e){if(v===version)info.textContent='Impossible de vérifier ton abonnement. Recharge la page.';return;}
+ let redirection=false;
+ for(const [code,label] of [['client_plus_quarterly','Client Plus — 39,99 € TVAC / trimestre'],['client_plus_annual','Client Plus — 99,99 € TVAC / an']]){
+ const b=document.createElement('button'); b.type='button'; b.className='button'; b.textContent=label; plans.append(b);
+ b.onclick=async()=>{
+ if(v!==version)return;
+ const buttons=plans.querySelectorAll('button'); buttons.forEach(x=>x.disabled=true); info.textContent='Ouverture de Stripe…';
+ try{
+ const {data:auth,error:authError}=await client.auth.getSession();
+ if(authError||!auth.session||auth.session.user.id!==session.user.id)throw new Error('Reconnecte-toi.');
+ const existant=await verifierAbonnement();
+ if(v!==version)return;
+ if(existant){afficherAbonnement(existant);return;}
+ const {data,error}=await client.functions.invoke('stripe-checkout',{body:{plan_code:code},headers:{Authorization:'Bearer '+auth.session.access_token}});
+ if(v!==version)return;
+ if(error){let message=error.message; try{const body=await error.context.json(); if(typeof body.error==='string')message=body.error;}catch{} throw new Error(message);}
+ const url=new URL(data?.url || data?.checkout_url);
+ if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw new Error('Lien Stripe invalide.');
+ redirection=true; window.location.assign(url.href);
+ }catch(e){if(v===version)info.textContent='Abonnement : '+e.message;}
+ finally{if(v===version&&!redirection)buttons.forEach(x=>x.disabled=false);}
+ };
+ }
+ },0);
+ });
+})();
+</script>
+<script>
+(() => {
+const c=window.proxiGoClient;if(!c)return;
+const euro=n=>new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'}).format(Number(n));
+function el(tag,text,parent){const x=document.createElement(tag);if(text!=null)x.textContent=text;if(parent)parent.append(x);return x;}
+function button(parent,label,fn){const b=el('button',label,parent);b.type='button';b.className='button';b.onclick=fn;return b;}
+async function invoke(body,user){const {data:a,error:e}=await c.auth.getSession();if(e||a.session?.user.id!==user)throw Error('Reconnecte-toi.');const {data,error}=await c.functions.invoke('stripe-service-payment',{body,headers:{Authorization:'Bearer '+a.session.access_token}});if(error){let m=error.message;try{const j=await error.context.json();if(typeof j.error==='string')m=j.error;}catch{}throw Error(m);}return data;}
+window.taskivooPayment=(parent,id,type,user,valid)=>{
+ const box=el('div',null,parent);box.className='service';el('h4','Paiement de la prestation',box);el('p','Environnement de test — aucun paiement réel.',box);const info=el('p','',box);info.setAttribute('role','status');const details=el('div',null,box);const ok=()=>valid()&&box.isConnected;
+ const check=button(box,'Afficher le montant et le statut',async()=>{check.disabled=true;details.replaceChildren();info.textContent='Vérification…';try{const q=await invoke({booking_id:id,booking_type:type,action:'quote'},user);if(!ok())return;const labels={paid:'Paiement confirmé',processing:'Paiement en cours',refunded:'Remboursé',cancelled:'Annulé',failed:'Paiement échoué',pending:'En attente de paiement'};info.textContent=labels[q.status]||'Montant à vérifier';if(q.status==='paid'||q.status==='processing'||q.status==='refunded'||q.status==='cancelled')return;const fields=[['Prestation','service_amount'],['Frais de service','client_fee'],['Gestion HTVA','management_fee_ht'],['TVA sur gestion','management_fee_vat'],['Total à payer','client_total']];if(fields.some(([,k])=>q[k]==null||!Number.isFinite(Number(q[k]))))throw Error('Montant indisponible.');for(const [l,k] of fields)el('p',l+' : '+euro(q[k]),details);const cents=Math.round(Number(q.client_total)*100);if(cents<=0)throw Error('Montant invalide.');const pay=button(details,'Payer '+euro(q.client_total)+' (test)',async()=>{if(!ok()||pay.disabled)return;pay.disabled=true;check.disabled=true;try{const r=await invoke({booking_id:id,booking_type:type,action:'checkout',expected_total_cents:cents},user);if(!ok())return;const url=new URL(r.url);if(url.protocol!=='https:'||url.hostname!=='checkout.stripe.com')throw Error('Lien Stripe invalide.');location.assign(url.href);}catch(e){if(ok()){info.textContent=e.message;pay.disabled=false;check.disabled=false;}}});}catch(e){if(ok())info.textContent=e.message;}finally{if(ok())check.disabled=false;}});
+};
+window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
+ const box=el('div',null,parent);box.className='service';el('h4','Visite et devis',box);const info=el('p','',box);info.setAttribute('role','status');
+ const act=async(name,args)=>{if(!valid()||!box.isConnected)return;const bs=box.querySelectorAll('button');bs.forEach(b=>b.disabled=true);try{const {data,error}=await c.rpc(name,args);if(error)throw error;if(data===false)throw Error('Action non confirmée.');if(valid())await reload();}catch(e){if(valid())info.textContent=e.message;}finally{bs.forEach(b=>b.disabled=false);}};
+ if(r.free_visit_requested){el('p',(r.free_visit_confirmed?'Visite gratuite confirmée : ':'Visite gratuite proposée : ')+new Date(r.free_visit_date).toLocaleString('fr-BE'),box);if(role==='client'&&!r.free_visit_confirmed&&!r.quote_accepted_at)button(box,'Confirmer la visite gratuite',()=>act('taskivoo_confirmer_visite',{p_booking_id:r.id,p_date:r.free_visit_date}));}
+ if(role==='provider'&&!r.free_visit_confirmed&&!r.quote_accepted_at){const f=el('form',null,box);f.innerHTML='<label>Date de visite gratuite<input type="datetime-local" required></label><button type="submit">Proposer la visite gratuite</button>';f.onsubmit=e=>{e.preventDefault();const d=new Date(f.querySelector('input').value);if(d.getTime()<=Date.now()){info.textContent='Choisis une date future.';return;}act('taskivoo_proposer_visite',{p_booking_id:r.id,p_date:d.toISOString()});};}
+ if(r.agreed_price!=null){el('p',(r.quote_accepted_at?'Devis accepté : ':'Devis proposé : ')+euro(r.agreed_price)+(r.pricing_type==='hourly'?' ('+r.estimated_hours+' h à '+euro(r.hourly_rate)+'/h)':' (forfait)'),box);if(role==='client'&&!r.quote_accepted_at)button(box,'Accepter le devis',()=>{if(confirm('Accepter le devis de '+euro(r.agreed_price)+' hors frais ?'))act('taskivoo_accepter_devis',{p_booking_id:r.id,p_montant:r.agreed_price,p_type:r.pricing_type,p_tarif_horaire:r.pricing_type==='hourly'?r.hourly_rate:null,p_heures:r.pricing_type==='hourly'?r.estimated_hours:null});});}
+ if(role==='provider'&&!r.quote_accepted_at){const f=el('form',null,box);f.innerHTML='<label>Type de devis<select name="type"><option value="hourly">Horaire</option><option value="fixed">Forfait</option></select></label><label>Prix en euros<input name="price" type="number" min="0.01" step="0.01" required></label><label>Heures estimées<input name="hours" type="number" min="0.01" step="0.01" required></label><button type="submit">Proposer le devis</button>';const toggle=()=>{const h=f.elements.hours;h.required=f.elements.type.value==='hourly';h.parentElement.hidden=!h.required;};f.elements.type.onchange=toggle;toggle();f.onsubmit=e=>{e.preventDefault();act('taskivoo_proposer_devis',{p_booking_id:r.id,p_type:f.elements.type.value,p_prix:Number(f.elements.price.value),p_heures:f.elements.type.value==='hourly'?Number(f.elements.hours.value):null});};}
+ if(role==='client'&&r.quote_accepted_at)window.taskivooPayment(box,r.id,'direct',user,valid);
+};
+})();
+</script>
+<section id="taskivoo-compte" class="service" hidden style="margin:12px auto;text-align:left">
+<h2>Mon espace personnel</h2>
+<p id="taskivoo-compte-email"></p>
+<p id="taskivoo-compte-role" role="status"></p>
+<p id="taskivoo-compte-note"></p>
+</section>
+<script>
+(() => {
+ const c=window.proxiGoClient; if(!c)return;
+ const box=document.getElementById('taskivoo-compte');
+ const email=document.getElementById('taskivoo-compte-email');
+ const role=document.getElementById('taskivoo-compte-role');
+ const note=document.getElementById('taskivoo-compte-note');
+ const bloc=document.getElementById('bloc-connexion');
+ bloc.querySelector('summary').after(box);
+ let version=0;
+ c.auth.onAuthStateChange((_event,session)=>{
+ const v=++version; box.hidden=!session; email.textContent=''; role.textContent=''; note.textContent='';
+ if(!session)return;
+ email.textContent='Adresse e-mail : '+(session.user.email||'Non renseignée');
+ role.textContent='Chargement du compte…';
+ setTimeout(async()=>{
+ try {
+ const {data,error}=await c.from('profiles').select('account_type').eq('id',session.user.id).single();
+ if(v!==version)return;
+ if(error||!data)throw Error('Profil indisponible');
+ role.textContent=data.account_type==='provider'?'Type de compte : Prestataire':data.account_type==='client'?'Type de compte : Client':'Type de compte non reconnu';
+ if(data.account_type==='provider')note.textContent='Les services et réservations se trouvent plus bas sur cette page. Le profil public reste à compléter.';
+ }catch{if(v===version)role.textContent='Impossible de charger le type de compte.';}
+ },0);
+ });
+})();
+</script>
+<script>
+(() => {
+ const c=window.proxiGoClient, box=document.getElementById('taskivoo-compte'); if(!c||!box)return;
+ const f=document.createElement('form'); f.hidden=true;
+ f.innerHTML=`<h3>Modifier mon profil public</h3><p>Ces informations seront visibles par les visiteurs. Ne renseigne pas de données privées.</p><label>Nom affiché<input name="full_name" maxlength="100" required></label><label>Ville<input name="city" maxlength="100" required></label><label>Présentation<textarea name="bio" maxlength="2000" rows="4"></textarea></label><label>Spécialités<input name="specialties" maxlength="300"></label><label>Rayon d’intervention (km)<input name="service_radius_km" type="number" min="0" max="300" required></label><button type="submit">Enregistrer mon profil</button><p role="status"></p>`;
+ box.append(f); const msg=f.querySelector('[role=status]'), btn=f.querySelector('button');
+ const fields=['full_name','city','bio','specialties','service_radius_km']; let uid=null, version=0;
+ c.auth.onAuthStateChange((_event,session)=>{
+ const id=session?.user.id||null; if(id===uid)return; uid=id; const v=++version; f.hidden=true; f.reset(); msg.textContent=''; btn.disabled=true; if(!id)return;
+ setTimeout(async()=>{try{const {data,error}=await c.from('profiles').select('account_type,'+fields.join(',')).eq('id',id).single(); if(v!==version)return; if(error)throw error; if(data.account_type!=='provider')return; for(const k of fields)f.elements[k].value=data[k]??(k==='service_radius_km'?20:''); f.hidden=false; btn.disabled=false; document.getElementById('taskivoo-compte-note').textContent='Complète ton profil public ci-dessous.';}catch{if(v===version)document.getElementById('taskivoo-compte-note').textContent='Impossible de charger le formulaire de profil.';}},0);
+ });
+ f.onsubmit=async e=>{e.preventDefault(); if(!uid||btn.disabled)return; const id=uid,v=version; const values={}; for(const k of fields)values[k]=k==='service_radius_km'?Number(f.elements[k].value):f.elements[k].value.trim(); if(!values.full_name||!values.city)return; btn.disabled=true; msg.textContent='Enregistrement…'; try{const {data,error}=await c.from('profiles').update(values).eq('id',id).eq('account_type','provider').select('id').single(); if(error||!data)throw Error('Enregistrement non confirmé'); if(v===version)msg.textContent='Profil enregistré !';}catch{if(v===version)msg.textContent='Impossible d’enregistrer le profil. Réessaie.';}finally{if(v===version)btn.disabled=false;}};
+})();
+</script>
+<script>
+(() => {
+ const c=window.proxiGoClient, box=document.getElementById('taskivoo-compte'); if(!c||!box)return;
+ const panel=document.createElement('section'); panel.hidden=true;
+ panel.innerHTML=`<h3>Ma photo de profil</h3><p>Cette photo sera publique. JPEG, PNG ou WebP, maximum 5 Mo.</p><img alt="Ma photo de profil" hidden style="width:120px;height:120px;object-fit:cover;border-radius:50%"><label>Choisir ma photo de profil<input type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button">Enregistrer ma photo</button><p role="status"></p>`;
+ box.append(panel); const img=panel.querySelector('img'), input=panel.querySelector('input'), btn=panel.querySelector('button'), msg=panel.querySelector('[role=status]');
+ const bucket=c.storage.from('taskivoo-avatars'); let uid=null, version=0, previous=null;
+ function show(path){img.hidden=true;img.removeAttribute('src'); if(path && path.startsWith(uid+'/') && /^[a-zA-Z0-9_./-]+$/.test(path)){img.src=bucket.getPublicUrl(path).data.publicUrl;img.hidden=false;}}
+ c.auth.onAuthStateChange((_e,session)=>{const id=session?.user.id||null;if(id===uid)return;uid=id;const v=++version;panel.hidden=true;input.value='';msg.textContent='';previous=null;img.hidden=true;img.removeAttribute('src');btn.disabled=true;if(!id)return;setTimeout(async()=>{try{const {data,error}=await c.from('profiles').select('account_type,avatar_url').eq('id',id).single();if(v!==version||error||data?.account_type!=='provider')return;previous=data.avatar_url;show(previous);panel.hidden=false;btn.disabled=false;}catch{}},0);});
+ btn.onclick=async()=>{const file=input.files[0],id=uid,v=version;if(!id||btn.disabled)return;const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file?.type];if(!file||!ext||file.size>5242880){msg.textContent='Choisis une image JPEG, PNG ou WebP de 5 Mo maximum.';return;}btn.disabled=true;msg.textContent='Envoi de la photo…';const path=id+'/'+crypto.randomUUID()+'.'+ext;let uploaded=false,saved=false;try{const {error}=await bucket.upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;uploaded=true;if(v!==version)throw Error('Session modifiée');const result=await c.from('profiles').update({avatar_url:path}).eq('id',id).eq('account_type','provider').select('id').single();if(result.error||!result.data)throw result.error||Error('Enregistrement non confirmé');saved=true;if(v!==version)return;const old=previous;previous=path;show(path);input.value='';msg.textContent='Photo enregistrée !';if(old&&old.startsWith(id+'/')&&old!==path)await bucket.remove([old]);}catch(e){if(uploaded&&!saved&&v===version)await bucket.remove([path]);if(v===version)msg.textContent='Impossible d’enregistrer la photo. '+(e.message||'Réessaie.');}finally{if(v===version)btn.disabled=false;}};
+})();
+</script>
+<script>
+(() => {
+ const c=window.proxiGoClient, anchor=document.getElementById('services'); if(!c||!anchor)return;
+ const section=document.createElement('section'); section.className='service'; section.id='taskivoo-annuaire';
+ section.innerHTML='<h2>Nos prestataires</h2><p>Découvrez les prestataires près de chez vous.</p><label>Ville<input id="annuaire-ville" placeholder="Ex. Namur"></label><label>Spécialité ou catégorie<input id="annuaire-specialite" placeholder="Ex. Jardinage"></label><button type="button">Afficher les prestataires</button><p role="status"></p><div></div>';
+ anchor.before(section); const btn=section.querySelector('button'), msg=section.querySelector('[role=status]'), list=section.lastElementChild;
+ const add=(parent,tag,value)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;};
+ async function load(){btn.disabled=true;msg.textContent='Chargement…';list.replaceChildren();try{
+ const clean=v=>v.trim().replace(/[%_*\\]/g,'');
+ const ville=clean(section.querySelector('#annuaire-ville').value), specialite=clean(section.querySelector('#annuaire-specialite').value);
+ let q=c.from('taskivoo_provider_badges').select('id,full_name,city,provider_type,avatar_url,bio,specialties,service_radius_km,average_rating,review_count,completed_jobs,ranking_position,identity_verified,best_provider');
+ if(ville)q=q.ilike('city','%'+ville+'%'); if(specialite)q=q.ilike('specialties','%'+specialite+'%');
+ const {data,error}=await q.order('ranking_position').order('full_name').order('id').limit(100);if(error)throw error;
+ const rows=data.filter(p=>p.full_name?.trim()&&p.city?.trim());
+ for(const p of rows){const card=document.createElement('article');card.className='service';card.style.cssText='text-align:left;margin:12px 0;overflow-wrap:anywhere';
+ if(typeof p.avatar_url==='string'&&p.avatar_url.startsWith(p.id+'/')&&/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(p.avatar_url)){const img=document.createElement('img');img.alt='Photo de profil';img.loading='lazy';img.style.cssText='width:80px;height:80px;object-fit:cover;border-radius:50%';img.src=c.storage.from('taskivoo-avatars').getPublicUrl(p.avatar_url).data.publicUrl;img.onerror=()=>img.remove();card.append(img);}
+ add(card,'h3',p.full_name);
+ if(Number(p.review_count)>0)add(card,'p','Classement général : n° '+p.ranking_position);
+ if(p.identity_verified===true)add(card,'p','✓ Identité vérifiée').style.color='#08765b';
+ if(p.best_provider===true)add(card,'p','🏆 Meilleur prestataire').style.color='#946200';add(card,'p',p.city+' · Rayon : '+(p.service_radius_km??20)+' km');add(card,'p',p.provider_type==='particulier'?'Particulier':'Professionnel');
+ const rating=Number(p.average_rating);const n=Number(p.review_count)||0;const stars=add(card,'p',n&&p.average_rating!=null&&rating>=1&&rating<=5?'★'.repeat(Math.round(rating))+'☆'.repeat(5-Math.round(rating))+' '+rating.toFixed(1)+'/5 · '+n+' avis':'Pas encore d’avis');stars.style.color='#946200';
+ add(card,'p',(Number(p.completed_jobs)||0)+' prestation(s) terminée(s)');if(p.specialties)add(card,'strong',p.specialties);if(p.bio)add(card,'p',p.bio);const reviews=document.createElement('details');add(reviews,'summary','Voir les avis clients');const content=add(reviews,'div','');card.append(reviews);
+ let loading=false,loaded=false;
+ reviews.addEventListener('toggle',async()=>{if(!reviews.open||loading||loaded)return;loading=true;content.textContent='Chargement…';try{const {data,error}=await c.from('taskivoo_public_reviews').select('review_id,rating,comment,review_date').eq('provider_id',p.id).order('review_date',{ascending:false}).order('review_id',{ascending:false}).limit(30);if(error)throw error;content.replaceChildren();for(const r of data){const n=Number(r.rating);if(!Number.isInteger(n)||n<1||n>5)continue;const item=document.createElement('div');add(item,'p','★'.repeat(n)+'☆'.repeat(5-n)+' · '+r.review_date);if(r.comment)add(item,'p',r.comment);content.append(item);}if(!data.length)content.textContent='Aucun avis pour le moment.';loaded=true;}catch{content.textContent='Avis indisponibles. Fermez puis rouvrez pour réessayer.';}finally{loading=false;}});
+ list.append(card);}
+ msg.textContent=rows.length?rows.length+' profil(s) affiché(s)':'Aucun profil complet pour le moment.';
+ }catch{msg.textContent='Impossible de charger les prestataires. Réessaie.';}finally{btn.disabled=false;}}
+ btn.addEventListener('click',load);
+})();
+</script>
+<script>
+(()=>{
+const c=window.proxiGoClient, anchor=document.getElementById('taskivoo-compte');if(!c||!anchor)return;
+const panel=document.createElement('details');panel.innerHTML=`<summary class="button secondary">Administration sécurisée</summary><p role="status"></p><button type="button" data-action="start">Vérifier mon accès</button><div data-mfa hidden><p>Scanne le QR code avec une application d’authentification. Ne partage jamais ce code.</p><img alt="QR de configuration" hidden style="max-width:220px"><div data-manual hidden><p>Dans Google Authenticator : Ajouter un code → Saisir une clé de configuration. Nom : TASKIVOO. Type : basé sur l’heure.</p><input data-secret readonly autocomplete="off" aria-label="Clé de configuration"><button type="button" data-copy>Copier la clé</button></div><form><label>Code à 6 chiffres<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required></label><button>Valider le code</button></form></div><div data-tools hidden><h3>Tableau de bord administrateur</h3><button type="button" data-dashboard-refresh>Actualiser les statistiques</button><p data-dashboard-status role="status"></p><div data-dashboard-grid style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div><h3>Gestion des identités</h3><form data-identity><label>Identifiant UUID du prestataire<input name="id" required></label><label>Action<select name="value"><option value="true">Confirmer une identité contrôlée</option><option value="false">Retirer le badge</option></select></label><button>Enregistrer</button></form><h3>Modération des avis</h3><form data-review><label>Identifiant de l’avis<input name="id" inputmode="numeric" pattern="[0-9]+" required></label><label>Action<select name="value"><option value="false">Masquer</option><option value="true">Rétablir</option></select></label><button>Enregistrer</button></form></div>`;
+anchor.append(panel);const msg=panel.querySelector('[role=status]'),start=panel.querySelector('[data-action=start]'),mfa=panel.querySelector('[data-mfa]'),tools=panel.querySelector('[data-tools]'),img=mfa.querySelector('img'),form=mfa.querySelector('form');const manual=mfa.querySelector('[data-manual]'),secret=manual.querySelector('[data-secret]');manual.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(secret.value);msg.textContent='Clé copiée. Ouvre Google Authenticator.';}catch{secret.focus();secret.select();msg.textContent='Copie la clé sélectionnée manuellement.';}};let uid=null,version=0,factor=null;
+const dash=panel.querySelector('[data-dashboard-grid]'), dashStatus=panel.querySelector('[data-dashboard-status]'), dashButton=panel.querySelector('[data-dashboard-refresh]');
+let dashVersion=0;
+function clearDashboard(){dashVersion++;dash.replaceChildren();dashStatus.textContent='';dashButton.disabled=false;}
+async function loadDashboard(){
+ if(!uid||!eligible||tools.hidden)return;
+ const v=version, d=++dashVersion;
+ const valid=()=>v===version&&d===dashVersion&&eligible&&!tools.hidden;
+ dashButton.disabled=true;dash.replaceChildren();dashStatus.textContent='Chargement…';
+ try{
+ const {data,error}=await c.rpc('taskivoo_admin_dashboard');
+ if(!valid())return;if(error)throw error;
+ const row=typeof data==='string'?JSON.parse(data):data;
+ if(!row||typeof row!=='object'||Array.isArray(row))throw Error('Statistiques indisponibles');
+ const fields=[['clients','Clients'],['prestataires','Prestataires'],['demandes','Demandes'],['reservations','Réservations'],['reservations_directes','Réservations directes'],['prestations_terminees','Prestations terminées'],['abonnements_actifs','Abonnements actifs'],['identites_verifiees','Identités vérifiées'],['avis_visibles','Avis visibles'],['avis_masques','Avis masqués'],['paiements_valides','Paiements validés'],['montant_encaisse','Montant encaissé',true],['commissions','Commissions',true],['frais_gestion_ht','Frais de gestion HTVA',true],['remboursements','Remboursements',true]];
+ for(const [key,label,money] of fields){const card=document.createElement('div');card.className='service';card.style.padding='12px';const title=document.createElement('p');title.textContent=label;title.style.margin='0 0 8px';const value=document.createElement('strong');value.style.fontSize='1.3rem';value.textContent=row[key]!=null&&Number.isFinite(Number(row[key]))?new Intl.NumberFormat('fr-BE',money?{style:'currency',currency:'EUR'}:{}).format(Number(row[key])):'—';card.append(title,value);dash.append(card);}
+ dashStatus.textContent='Statistiques actualisées. Les montants peuvent inclure des paiements de test.';
+ }catch{if(valid())dashStatus.textContent='Impossible de charger les statistiques. Vérifie ton accès puis réessaie.';}finally{if(valid())dashButton.disabled=false;}
+}
+dashButton.onclick=loadDashboard;
+function reset(){clearDashboard();manual.hidden=true;secret.value='';tools.hidden=true;mfa.hidden=true;img.hidden=true;img.removeAttribute('src');form.reset();factor=null;msg.textContent='';start.disabled=false;}
+let eligible=false, checkVersion=0;
+panel.hidden=true;
+c.auth.onAuthStateChange((e,s)=>{
+ const id=s?.user.id||null;
+ if(id!==uid||e==='SIGNED_OUT'){uid=id;version++;reset();panel.open=false;}
+ const check=++checkVersion; eligible=false; panel.hidden=true; clearDashboard();
+ if(!id)return;
+ setTimeout(async()=>{
+  try{const {data,error}=await c.rpc('taskivoo_admin_eligible');
+   if(check!==checkVersion||uid!==id)return;
+   eligible=!error&&data===true;panel.hidden=!eligible;
+   if(!eligible){version++;reset();panel.open=false;}
+  }catch{if(check===checkVersion){eligible=false;panel.hidden=true;version++;reset();panel.open=false;}}
+ },0);
+});
+async function eligibleNow(){const {data,error}=await c.rpc('taskivoo_admin_eligible');return !error&&data===true;}
+
+async function allowed(){const {data,error}=await c.rpc('taskivoo_is_admin');if(error)throw error;return data===true;}
+start.onclick=async()=>{if(!uid||!eligible)return;const v=version;reset();start.disabled=true;try{if(!await eligibleNow()||v!==version){if(v===version){eligible=false;panel.hidden=true;reset();}return;}if(await allowed()){if(v===version){tools.hidden=false;msg.textContent='Accès administrateur confirmé.';loadDashboard();}return;}const a=await c.auth.mfa.getAuthenticatorAssuranceLevel();if(a.error)throw a.error;if(a.data.currentLevel==='aal2'){msg.textContent='Accès administrateur refusé.';return;}const f=await c.auth.mfa.listFactors();if(f.error)throw f.error;if(v!==version)return;const existing=f.data.totp.find(x=>x.status==='verified');if(existing){factor=existing.id;}else{if(!confirm('Configurer une double authentification sur ce compte ?'))return;const r=await c.auth.mfa.enroll({factorType:'totp',friendlyName:'Taskivoo '+Date.now()});if(r.error)throw r.error;if(v!==version)return;factor=r.data.id;img.src=r.data.totp.qr_code;img.hidden=false;secret.value=r.data.totp.secret;manual.hidden=false;}mfa.hidden=false;msg.textContent='Saisis le code de ton application.';}catch(e){if(v===version)msg.textContent='Accès impossible : '+e.message;}finally{if(v===version)start.disabled=false;}};
+form.onsubmit=async e=>{e.preventDefault();if(!factor||!uid||!eligible)return;const v=version,b=form.querySelector('button');b.disabled=true;try{const r=await c.auth.mfa.challengeAndVerify({factorId:factor,code:form.elements.code.value});if(r.error)throw r.error;if(v!==version)return;reset();const ok=await allowed();if(v!==version)return;tools.hidden=!ok;msg.textContent=ok?'Accès administrateur confirmé.':'Accès administrateur refusé.';}catch(e){if(v===version)msg.textContent='Validation impossible : '+e.message;}finally{b.disabled=false;}};
+for(const [selector,rpc,key,val] of [['[data-identity]','taskivoo_admin_verifier_identite','p_prestataire_id','p_verifie'],['[data-review]','taskivoo_admin_moderer_avis','p_avis_id','p_visible']]){const f=panel.querySelector(selector);f.onsubmit=async e=>{e.preventDefault();if(!uid||!eligible||tools.hidden||!confirm('Confirmer cette action administrative ?'))return;const v=version,b=f.querySelector('button');b.disabled=true;try{const {data,error}=await c.rpc(rpc,{[key]:f.elements.id.value.trim(),[val]:f.elements.value.value==='true'});if(error)throw error;if(v===version)msg.textContent=data===true?'Action enregistrée.':'Aucun élément trouvé.';}catch(e){if(v===version)msg.textContent='Action refusée ou impossible : '+e.message;}finally{b.disabled=false;}};}
+})();
+</script>
+<script>
+(() => {
+ const c=window.proxiGoClient;if(!c)return;
+ const panel=document.createElement('details');panel.id='taskivoo-income';panel.hidden=true;panel.className='service';panel.style.cssText='max-width:650px;margin:20px auto;text-align:left';
+ panel.innerHTML=`<summary class="button">Mes revenus annuels</summary><h2>Mon plafond annuel</h2><p>Suivi prévisionnel, non définitif fiscalement.</p><div data-income-values></div><progress max="100" value="0" style="width:100%" aria-label="Part du plafond engagée" hidden></progress><p data-income-alert></p><button type="button" data-refresh>Actualiser</button><form><p><label>Revenus extérieurs bruts cumulés cette année (€)<input name="amount" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" required></label></p><small>Indique le total annuel, y compris les autres plateformes et le travail associatif concerné. Déclare 0 si aucun revenu extérieur.</small><p><button type="submit">Enregistrer ma déclaration</button></p></form><p role="status" aria-live="polite"></p>`;
+ document.getElementById('services').before(panel);
+ const values=panel.querySelector('[data-income-values]'), alert=panel.querySelector('[data-income-alert]'), progress=panel.querySelector('progress'), form=panel.querySelector('form'), refresh=panel.querySelector('[data-refresh]'), msg=panel.querySelector('[role=status]');
+ const money=new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'});let uid=null,version=0,busy=false;
+ function controls(disabled){busy=disabled;refresh.disabled=disabled;form.querySelector('button').disabled=disabled;form.elements.amount.disabled=disabled;}
+ function clear(){values.replaceChildren();alert.textContent='';progress.hidden=true;form.reset();msg.textContent='';controls(false);}
+ function render(d){values.replaceChildren();const rows=[['Année',d.annee],['Plafond configuré',money.format(d.plafond)],['Revenus TASKIVOO',money.format(d.revenus_taskivoo)],['Revenus extérieurs',d.declaration_presente?money.format(d.revenus_exterieurs):'Non déclarés'],['Réservations engagées',money.format(d.engagements)],['Solde prévisionnel',d.declaration_presente?money.format(d.solde_previsionnel):'À calculer après déclaration']];for(const [k,v] of rows){const p=document.createElement('p');p.textContent=k+' : '+v;values.append(p);}progress.hidden=!d.declaration_presente;progress.value=Math.min(100,Math.max(0,d.taux_engage||0));alert.textContent=!d.declaration_presente?'Déclaration annuelle nécessaire.':d.taux_engage>=100?'Plafond prévisionnel atteint.':d.taux_engage>=95?'Alerte importante : au moins 95 % engagés.':d.taux_engage>=80?'Attention : au moins 80 % engagés.':'Situation prévisionnelle normale.';form.elements.amount.value=d.declaration_presente?d.revenus_exterieurs:'';}
+ async function load(save=false){if(!uid||busy)return;const v=version;controls(true);msg.textContent='Chargement…';try{if(save){const r=await c.rpc('taskivoo_declarer_revenus',{p_montant:Number(form.elements.amount.value)});if(r.error)throw r.error;if(v!==version)return;}const r=await c.rpc('taskivoo_my_income_display');if(r.error)throw r.error;if(v!==version)return;render(r.data);msg.textContent=save?'Déclaration enregistrée.':'';}catch{if(v===version)msg.textContent='Impossible de confirmer les données. Actualise et réessaie.';}finally{if(v===version)controls(false);}}
+ refresh.onclick=()=>load();form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())load(true);};panel.addEventListener('toggle',()=>{if(panel.open)load();});
+ c.auth.onAuthStateChange((_e,s)=>{const id=s?.user?.id||null;if(id===uid&&id)return;const v=++version;uid=id;panel.hidden=true;panel.open=false;clear();if(!id)return;setTimeout(async()=>{try{const r=await c.from('profiles').select('account_type,provider_type').eq('id',id).single();if(v!==version)return;panel.hidden=!!r.error||r.data?.account_type!=='provider'||r.data?.provider_type!=='particulier';}catch{}},0);});
+})();
+</script>
+
+<script>
+(() => {
+  const toggle = document.getElementById('taskivoo-menu-toggle');
+  const panel = document.getElementById('taskivoo-menu-panel');
+  if (!toggle || !panel) return;
+  const closeMenu = () => {
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.addEventListener('click', () => {
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    toggle.setAttribute('aria-expanded', String(opening));
+  });
+  panel.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
+})();
+</script>
+
+</body>
+</html>
