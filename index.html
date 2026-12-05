@@ -2208,13 +2208,38 @@ async function loadDashboard(){
  }catch{if(valid())dashStatus.textContent='Impossible de charger les statistiques. Vérifie ton accès puis réessaie.';}finally{if(valid())dashButton.disabled=false;}
 }
 dashButton.onclick=loadDashboard;
-function reset(){clearDashboard();manual.hidden=true;secret.value='';tools.hidden=true;mfa.hidden=true;img.hidden=true;img.removeAttribute('src');form.reset();factor=null;msg.textContent='';start.disabled=false;}
+const caseBox=document.createElement('section');
+caseBox.innerHTML=`<h3>Annulations, litiges et remboursements</h3><p>Les montants approuvés sont des décisions administratives, pas des remboursements exécutés.</p><button type="button" data-cases-load>Actualiser les dossiers</button><p data-cases-status role="status"></p><div data-cases-list></div>`;
+tools.append(caseBox);
+const caseList=caseBox.querySelector('[data-cases-list]'),caseStatus=caseBox.querySelector('[data-cases-status]'),caseLoad=caseBox.querySelector('[data-cases-load]');
+let caseGeneration=0;
+function clearCases(){caseGeneration++;caseList.replaceChildren();caseStatus.textContent='';caseLoad.disabled=false;}
+async function loadCases(){
+ clearCases();const g=caseGeneration,v=version;const valid=()=>g===caseGeneration&&v===version&&eligible&&!tools.hidden&&!panel.hidden;
+ if(!valid())return;caseLoad.disabled=true;caseStatus.textContent='Chargement…';
+ try{if(!await allowed())throw Error('Accès refusé');if(!valid())return;
+ const {data,error}=await c.from('taskivoo_cases').select('id,booking_id,direct_booking_id,case_type,reason,status,requested_refund,approved_refund,decision_reason,evidence_required,appeal_requested_at,created_at,updated_at').order('id',{ascending:false}).limit(100);
+ if(error)throw error;if(!valid())return;
+ const labels={pending:'En attente',under_review:'En cours',accepted:'Accepté',rejected:'Refusé',resolved:'Clôturé'};
+ const types={cancellation:'Annulation',dispute:'Litige',refund:'Remboursement'};
+ for(const r of data||[]){const card=document.createElement('div');card.className='service';card.style.textAlign='left';
+ const add=(tag,t)=>{const n=document.createElement(tag);n.textContent=t;card.append(n);return n;};
+ add('h4','Dossier #'+r.id+' — '+(types[r.case_type]||r.case_type));add('p','Réservation '+(r.booking_id??r.direct_booking_id)+(r.booking_id==null?' (directe)':''));add('p','État : '+(labels[r.status]||r.status));add('p','Motif : '+r.reason);add('p','Demandé : '+(r.requested_refund??'—')+' € · Approuvé : '+(r.approved_refund??'—')+' €');if(r.decision_reason)add('p','Décision : '+r.decision_reason);if(r.appeal_requested_at)add('p','Recours demandé : '+r.appeal_requested_at);
+ const f=document.createElement('form');f.innerHTML=`<label>Décision<select name="state"><option value="under_review">Examiner</option><option value="accepted">Accepter</option><option value="rejected">Refuser</option></select></label><label>Motif de la décision<textarea name="reason" required maxlength="5000"></textarea></label><label>Montant approuvé (€), facultatif<input name="refund" type="number" min="0" step="0.01"></label><label><input name="evidence" type="checkbox" style="width:auto"> Justificatifs nécessaires</label><button>Enregistrer la décision</button><p role="status"></p>`;
+ if(['pending','under_review'].includes(r.status)){card.append(f);f.elements.state.value='under_review';f.elements.evidence.checked=!!r.evidence_required;f.onsubmit=async e=>{e.preventDefault();if(!valid()||!confirm('Enregistrer cette décision sans effectuer de remboursement Stripe ?'))return;const b=f.querySelector('button'),m=f.querySelector('[role=status]');b.disabled=true;try{if(!await allowed()||!valid())throw Error('Accès refusé');const state=f.elements.state.value,raw=f.elements.refund.value;const reason=f.elements.reason.value.trim();if(!reason)throw Error('Motif obligatoire');if(raw!==''&&state!=='accepted')throw Error('Montant réservé aux décisions acceptées');const amount=raw===''?null:Number(raw);if(amount!==null&&(!Number.isFinite(amount)||amount<0))throw Error('Montant invalide');const {data,error}=await c.from('taskivoo_cases').update({status:state,decision_reason:reason,approved_refund:amount,evidence_required:f.elements.evidence.checked}).eq('id',r.id).eq('status',r.status).eq('updated_at',r.updated_at).select('id');if(error)throw error;if(!data?.length)throw Error('Dossier modifié ou accès refusé. Actualise la liste.');if(valid())await loadCases();}catch(e){if(valid())m.textContent=e.message;}finally{b.disabled=false;}};}
+ caseList.append(card);}
+ caseStatus.textContent=data?.length?data.length+' dossier(s) affiché(s), maximum 100.':'Aucun dossier.';
+ }catch(e){if(valid())caseStatus.textContent='Chargement impossible : '+e.message;}finally{if(valid())caseLoad.disabled=false;}
+}
+caseLoad.onclick=loadCases;
+
+function reset(){clearCases();clearDashboard();manual.hidden=true;secret.value='';tools.hidden=true;mfa.hidden=true;img.hidden=true;img.removeAttribute('src');form.reset();factor=null;msg.textContent='';start.disabled=false;}
 let eligible=false, checkVersion=0;
 panel.hidden=true;
 c.auth.onAuthStateChange((e,s)=>{
  const id=s?.user.id||null;
  if(id!==uid||e==='SIGNED_OUT'){uid=id;version++;reset();panel.open=false;}
- const check=++checkVersion; eligible=false; panel.hidden=true; clearDashboard();
+ const check=++checkVersion; eligible=false; panel.hidden=true; clearCases(); clearDashboard();
  if(!id)return;
  setTimeout(async()=>{
   try{const {data,error}=await c.rpc('taskivoo_admin_eligible');
