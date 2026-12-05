@@ -2155,12 +2155,18 @@ window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
  section.innerHTML='<h2>Nos prestataires</h2><p>Découvrez les prestataires près de chez vous.</p><label>Ville<input id="annuaire-ville" placeholder="Ex. Namur"></label><label>Spécialité ou catégorie<input id="annuaire-specialite" placeholder="Ex. Jardinage"></label><button type="button">Afficher les prestataires</button><p role="status"></p><div></div>';
  anchor.before(section); const btn=section.querySelector('button'), msg=section.querySelector('[role=status]'), list=section.lastElementChild;
  const add=(parent,tag,value)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;};
- async function load(){btn.disabled=true;msg.textContent='Chargement…';list.replaceChildren();try{
+ let uid=null, generation=0;
+ const login=document.createElement('button');login.type='button';login.textContent='Connexion / Inscription gratuite';login.hidden=true;msg.after(login);
+ login.onclick=()=>window.tvOpenTarget('bloc-connexion');
+ c.auth.onAuthStateChange((_event,session)=>{const next=session?.user?.id||null;if(next!==uid){uid=next;generation++;list.replaceChildren();msg.textContent='';login.hidden=true;btn.disabled=false;}});
+ async function load(){btn.disabled=true;msg.textContent='Chargement…';list.replaceChildren();login.hidden=true;const v=++generation;try{
+ const {data:auth,error:authError}=await c.auth.getSession();if(v!==generation)return;if(authError)throw authError;
+ if(!auth.session){msg.textContent='Connectez-vous ou créez un compte gratuit pour rechercher un prestataire.';login.hidden=false;return;}
  const clean=v=>v.trim().replace(/[%_*\\]/g,'');
  const ville=clean(section.querySelector('#annuaire-ville').value), specialite=clean(section.querySelector('#annuaire-specialite').value);
  let q=c.from('taskivoo_provider_badges').select('id,full_name,city,provider_type,avatar_url,bio,specialties,service_radius_km,average_rating,review_count,completed_jobs,ranking_position,identity_verified,best_provider');
  if(ville)q=q.ilike('city','%'+ville+'%'); if(specialite)q=q.ilike('specialties','%'+specialite+'%');
- const {data,error}=await q.order('ranking_position').order('full_name').order('id').limit(100);if(error)throw error;
+ const {data,error}=await q.order('ranking_position').order('full_name').order('id').limit(100);if(v!==generation)return;if(error)throw error;
  const rows=data.filter(p=>p.full_name?.trim()&&p.city?.trim());
  for(const p of rows){const card=document.createElement('article');card.className='service';card.style.cssText='text-align:left;margin:12px 0;overflow-wrap:anywhere';
  if(typeof p.avatar_url==='string'&&p.avatar_url.startsWith(p.id+'/')&&/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.(jpg|png|webp)$/.test(p.avatar_url)){const img=document.createElement('img');img.alt='Photo de profil';img.loading='lazy';img.style.cssText='width:80px;height:80px;object-fit:cover;border-radius:50%';img.src=c.storage.from('taskivoo-avatars').getPublicUrl(p.avatar_url).data.publicUrl;img.onerror=()=>img.remove();card.append(img);}
@@ -2174,7 +2180,7 @@ window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
  reviews.addEventListener('toggle',async()=>{if(!reviews.open||loading||loaded)return;loading=true;content.textContent='Chargement…';try{const {data,error}=await c.from('taskivoo_public_reviews').select('review_id,rating,comment,review_date').eq('provider_id',p.id).order('review_date',{ascending:false}).order('review_id',{ascending:false}).limit(30);if(error)throw error;content.replaceChildren();for(const r of data){const n=Number(r.rating);if(!Number.isInteger(n)||n<1||n>5)continue;const item=document.createElement('div');add(item,'p','★'.repeat(n)+'☆'.repeat(5-n)+' · '+r.review_date);if(r.comment)add(item,'p',r.comment);content.append(item);}if(!data.length)content.textContent='Aucun avis pour le moment.';loaded=true;}catch{content.textContent='Avis indisponibles. Fermez puis rouvrez pour réessayer.';}finally{loading=false;}});
  list.append(card);}
  msg.textContent=rows.length?rows.length+' profil(s) affiché(s)':'Aucun profil complet pour le moment.';
- }catch{msg.textContent='Impossible de charger les prestataires. Réessaie.';}finally{btn.disabled=false;}}
+ }catch{if(v===generation)msg.textContent='Impossible de charger les prestataires. Réessaie.';}finally{if(v===generation)btn.disabled=false;}}
  btn.addEventListener('click',load);
 })();
 </script>
