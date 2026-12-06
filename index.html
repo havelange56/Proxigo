@@ -349,9 +349,9 @@ body.tv-ready [data-tv-page].tv-off{display:none!important}
       });
     });
     document.addEventListener('DOMContentLoaded', () => {
-      const categorie = document.querySelector('select[name="category_id"]');
+      const categorie = document.querySelector('#formulaire-demande select[name="category_id"]');
       const demande = categorie.form;
-      const message = demande.lastElementChild;
+      const message = demande.querySelector('[data-request-status]');
       const envoyer = document.createElement('button');
 
       envoyer.type = 'submit';
@@ -692,7 +692,7 @@ body.tv-ready [data-tv-page].tv-off{display:none!important}
     <option value="11">Transport</option>
   </select>
 </label></p>
-<p>Connecte-toi pour envoyer une demande.</p>
+<p data-request-status>Connecte-toi pour envoyer une demande.</p>
 </form>
 </details>
     <div class="category-heading" data-tv-page="accueil"><h2>Explorez les catégories</h2><p>Choisissez le service dont vous avez besoin.</p></div><section id="services" data-tv-page="accueil" class="services">
@@ -2349,7 +2349,7 @@ if(c)c.auth.onAuthStateChange((event,session)=>{const id=session?.user?.id||null
 </script>
 <script>
 (()=>{const form=document.getElementById('formulaire-demande');if(!form)return;
-const panel=document.createElement('fieldset');panel.innerHTML='<legend>Photos facultatives – 6 maximum, gratuites</legend><label>Galerie <input type="file" accept="image/*" multiple data-gallery></label><label>Appareil photo <input type="file" accept="image/*" capture="environment" data-camera></label><p role="status"></p><div style="display:flex;flex-wrap:wrap;gap:8px"></div>';form.insertBefore(panel,form.querySelector('button[type="submit"]')?.closest('p')?.parentElement===form?form.querySelector('button[type="submit"]').closest('p'):null);
+const panel=document.createElement('fieldset');panel.innerHTML='<legend>Photos facultatives – 6 maximum, gratuites</legend><label>Galerie <input type="file" accept="image/*" multiple data-gallery></label><label>Appareil photo <input type="file" accept="image/*" capture="environment" data-camera></label><p role="status"></p><div style="display:flex;flex-wrap:wrap;gap:8px"></div>';form.insertBefore(panel,form.querySelector('[data-request-status]'));
 let files=[],urls=[];const status=panel.querySelector('p'), preview=panel.lastElementChild;const allowed=['image/jpeg','image/png','image/webp','image/heic','image/heif'];
 function render(){urls.forEach(URL.revokeObjectURL);urls=[];preview.replaceChildren();files.forEach((f,i)=>{const box=document.createElement('div'),img=document.createElement('img'),b=document.createElement('button');const url=URL.createObjectURL(f);urls.push(url);img.src=url;img.alt=f.name;img.style='width:90px;height:90px;object-fit:cover';b.type='button';b.textContent='Retirer';b.onclick=()=>{files.splice(i,1);render();};box.append(img,b);preview.append(box);});status.textContent=files.length+'/6 photos';}
 for(const input of panel.querySelectorAll('input'))input.onchange=()=>{let rejected=0;for(const f of input.files){if(files.length>=6||f.size>10485760||!allowed.includes(f.type)){rejected++;continue;}files.push(f);}input.value='';render();if(rejected)status.textContent+=' — '+rejected+' fichier(s) refusé(s) (format, taille ou limite).';};
