@@ -2160,6 +2160,173 @@ window.taskivooDirect=(parent,r,role,user,valid,reload)=>{
  });
 })();
 </script>
+
+<script id="taskivoo-billing-profile">
+(() => {
+  const c = window.proxiGoClient;
+  const account = document.getElementById('taskivoo-compte');
+  if (!c || !account) return;
+
+  const panel = document.createElement('section');
+  panel.className = 'service';
+  panel.style.cssText = 'margin:18px auto;text-align:left;max-width:650px';
+  panel.innerHTML = `
+    <h3>Mes coordonnées de facturation</h3>
+    <p>Renseigne les informations qui doivent apparaître sur tes documents financiers TASKIVOO. Ces données restent privées et ne sont pas affichées sur ton profil public.</p>
+    <form novalidate>
+      <label>Nom et prénom *
+        <input name="full_name" maxlength="160" autocomplete="name" required>
+      </label>
+      <label>Nom de l’entreprise (si applicable)
+        <input name="company_name" maxlength="160" autocomplete="organization">
+      </label>
+      <label>Numéro d’entreprise / BCE (si applicable)
+        <input name="enterprise_number" maxlength="30" autocomplete="off">
+      </label>
+      <label>Numéro de TVA (si applicable)
+        <input name="vat_number" maxlength="30" autocomplete="off">
+      </label>
+      <label>Rue *
+        <input name="street" maxlength="160" autocomplete="address-line1" required>
+      </label>
+      <label>Numéro *
+        <input name="house_number" maxlength="30" autocomplete="address-line2" required>
+      </label>
+      <label>Code postal *
+        <input name="postal_code" maxlength="20" autocomplete="postal-code" required>
+      </label>
+      <label>Ville *
+        <input name="city" maxlength="100" autocomplete="address-level2" required>
+      </label>
+      <label>Pays *
+        <input name="country" maxlength="80" autocomplete="country-name" value="Belgique" required>
+      </label>
+      <label>E-mail de facturation *
+        <input name="billing_email" type="email" maxlength="254" autocomplete="email" required>
+      </label>
+      <label>Langue des documents
+        <select name="language">
+          <option value="fr">Français</option>
+          <option value="nl">Néerlandais</option>
+        </select>
+      </label>
+      <button type="submit">Enregistrer mes coordonnées</button>
+      <p role="status" aria-live="polite"></p>
+    </form>
+  `;
+  account.append(panel);
+
+  const form = panel.querySelector('form');
+  const status = form.querySelector('[role="status"]');
+  const submit = form.querySelector('button[type="submit"]');
+  const fields = [
+    'full_name','company_name','enterprise_number','vat_number',
+    'street','house_number','postal_code','city','country',
+    'billing_email','language'
+  ];
+  let userId = null;
+  let generation = 0;
+
+  function setBusy(busy) {
+    submit.disabled = busy;
+    for (const field of form.elements) {
+      if (field !== submit) field.disabled = busy;
+    }
+  }
+
+  c.auth.onAuthStateChange((_event, session) => {
+    const nextId = session?.user?.id || null;
+    if (nextId === userId) return;
+    userId = nextId;
+    const current = ++generation;
+    form.reset();
+    status.textContent = '';
+    panel.hidden = !nextId;
+    setBusy(!nextId);
+    if (!nextId) return;
+
+    form.elements.billing_email.value = session.user.email || '';
+    form.elements.language.value = document.documentElement.lang === 'nl' ? 'nl' : 'fr';
+    status.textContent = 'Chargement de tes coordonnées…';
+
+    setTimeout(async () => {
+      try {
+        const { data, error } = await c.from('taskivoo_billing_details')
+          .select(fields.join(','))
+          .eq('user_id', nextId)
+          .maybeSingle();
+        if (current !== generation) return;
+        if (error) throw error;
+        if (data) {
+          for (const field of fields) {
+            if (data[field] !== null && data[field] !== undefined) {
+              form.elements[field].value = data[field];
+            }
+          }
+        }
+        status.textContent = data
+          ? 'Coordonnées de facturation chargées.'
+          : 'Complète tes coordonnées puis enregistre-les.';
+      } catch (error) {
+        if (current === generation) {
+          status.textContent = 'Impossible de charger les coordonnées. Vérifie ta connexion et réessaie.';
+        }
+      } finally {
+        if (current === generation) setBusy(false);
+      }
+    }, 0);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!userId || submit.disabled) return;
+    if (!form.reportValidity()) return;
+
+    const currentId = userId;
+    const current = generation;
+    const values = {};
+    for (const field of fields) {
+      values[field] = String(form.elements[field].value || '').trim();
+    }
+    if (!values.full_name || !values.street || !values.house_number ||
+        !values.postal_code || !values.city || !values.country ||
+        !values.billing_email) {
+      status.textContent = 'Complète tous les champs obligatoires.';
+      return;
+    }
+
+    setBusy(true);
+    status.textContent = 'Enregistrement en cours…';
+    try {
+      const { data: existing, error: readError } = await c.from('taskivoo_billing_details')
+        .select('user_id')
+        .eq('user_id', currentId)
+        .maybeSingle();
+      if (readError) throw readError;
+
+      let result;
+      const payload = { ...values, user_id: currentId, updated_at: new Date().toISOString() };
+      if (existing) {
+        result = await c.from('taskivoo_billing_details')
+          .update(payload).eq('user_id', currentId).select('user_id').maybeSingle();
+      } else {
+        result = await c.from('taskivoo_billing_details')
+          .insert(payload).select('user_id').maybeSingle();
+      }
+      if (result.error || !result.data) throw result.error || new Error('Enregistrement non confirmé');
+      if (current !== generation || currentId !== userId) return;
+      status.textContent = 'Coordonnées de facturation enregistrées.';
+    } catch (error) {
+      if (current === generation) {
+        status.textContent = 'Enregistrement impossible. Vérifie les champs et réessaie.';
+      }
+    } finally {
+      if (current === generation) setBusy(false);
+    }
+  });
+})();
+</script>
+
 <script>
 (() => {
  const c=window.proxiGoClient, box=document.getElementById('taskivoo-compte'); if(!c||!box)return;
@@ -2447,7 +2614,31 @@ for(const r of rows){const box=document.createElement('div');box.className='serv
     "Uniquement les annonces réservées aux PRO":"Alleen opdrachten voor professionals",
     "Seuls les professionnels éligibles pourront répondre. Ce choix ne peut plus être modifié après publication.":"Alleen in aanmerking komende professionals kunnen reageren. Deze keuze kan na publicatie niet meer worden gewijzigd.",
     "Seuls les professionnels peuvent répondre à cette annonce.":"Alleen professionals kunnen op deze opdracht reageren.",
-    "Un abonnement PRO actif est obligatoire.":"Een actief PRO-abonnement is verplicht."
+    "Un abonnement PRO actif est obligatoire.":"Een actief PRO-abonnement is verplicht.",
+    "Mes coordonnées de facturation":"Mijn facturatiegegevens",
+    "Renseigne les informations qui doivent apparaître sur tes documents financiers TASKIVOO. Ces données restent privées et ne sont pas affichées sur ton profil public.":"Vul de gegevens in die op je financiële TASKIVOO-documenten moeten verschijnen. Deze gegevens blijven privé en worden niet op je openbare profiel getoond.",
+    "Nom et prénom *":"Voor- en achternaam *",
+    "Nom de l’entreprise (si applicable)":"Bedrijfsnaam (indien van toepassing)",
+    "Numéro d’entreprise / BCE (si applicable)":"Ondernemingsnummer / KBO (indien van toepassing)",
+    "Numéro de TVA (si applicable)":"Btw-nummer (indien van toepassing)",
+    "Rue *":"Straat *",
+    "Numéro *":"Huisnummer *",
+    "Code postal *":"Postcode *",
+    "Ville *":"Gemeente *",
+    "Pays *":"Land *",
+    "E-mail de facturation *":"Facturatie-e-mailadres *",
+    "Langue des documents":"Taal van de documenten",
+    "Français":"Frans",
+    "Néerlandais":"Nederlands",
+    "Enregistrer mes coordonnées":"Mijn gegevens opslaan",
+    "Chargement de tes coordonnées…":"Je gegevens worden geladen…",
+    "Coordonnées de facturation chargées.":"Facturatiegegevens geladen.",
+    "Complète tes coordonnées puis enregistre-les.":"Vul je gegevens in en sla ze op.",
+    "Impossible de charger les coordonnées. Vérifie ta connexion et réessaie.":"De gegevens konden niet worden geladen. Controleer je verbinding en probeer opnieuw.",
+    "Complète tous les champs obligatoires.":"Vul alle verplichte velden in.",
+    "Enregistrement en cours…":"Bezig met opslaan…",
+    "Coordonnées de facturation enregistrées.":"Facturatiegegevens opgeslagen.",
+    "Enregistrement impossible. Vérifie les champs et réessaie.":"Opslaan mislukt. Controleer de velden en probeer opnieuw."
   });
   const key = "taskivoo-language";
   let language = "fr"; try { if (localStorage.getItem(key) === "nl") language = "nl"; } catch (_) {}
