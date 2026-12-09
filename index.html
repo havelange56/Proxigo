@@ -2575,7 +2575,7 @@ const nodes=p=>[...document.querySelectorAll('[data-tv-page="'+p+'"]')];
 function allowed(p){const item=items.find(i=>i[0]===p);if(!item)return false;if(p==='annuaire'&&uid&&role!=='client')return false;if(p==='admin')return !!uid&&!!document.getElementById('tv-admin')&&!document.getElementById('tv-admin').hidden;if(p==='demande'&&!uid)return true;if(item[2]==='auth'&&!uid)return false;if(item[2]&&item[2]!=='auth'&&item[2]!==role)return false;return nodes(p).some(n=>!n.hidden);}
 function close(){nav.hidden=true;toggle.setAttribute('aria-expanded','false');}
 function sync(){document.querySelectorAll('[data-tv-page]').forEach(n=>n.classList.toggle('tv-off',n.dataset.tvPage!==(page==='admin'?'compte':page)));}
-function render(){const fragment=document.createDocumentFragment();for(const [p,label] of items){if(!allowed(p))continue;const b=document.createElement('button');b.type='button';b.textContent=p==='compte'&&!uid?'Connexion / Inscription':p==='compte'&&role==='provider'?'Mon profil':label;if(page===p)b.setAttribute('aria-current','page');b.onclick=()=>go(p);fragment.append(b);}nav.replaceChildren(fragment);}
+function render(){const fragment=document.createDocumentFragment();for(const [p,label] of items){if(!allowed(p))continue;const b=document.createElement('button');b.type='button';b.dataset.menuIcon=({accueil:'⌂',tarifs:'€',annuaire:'⌕',demande:'＋',missions:'✓',recues:'↓',envoyees:'↑',reservations:'▣',messages:'✉',revenus:'€',paiements:'€',abonnements:'★',compte:'◉',admin:'⚙'})[p]||'•';b.textContent=p==='compte'&&!uid?'Connexion / Inscription':p==='compte'&&role==='provider'?'Mon profil':label;if(page===p)b.setAttribute('aria-current','page');b.onclick=()=>go(p);fragment.append(b);}nav.replaceChildren(fragment);}
 function go(p,scroll=true){if(!allowed(p))p=uid?'accueil':'compte';page=p;sync();render();close();title.hidden=p==='accueil';title.firstElementChild.textContent=p==='compte'&&!uid?'Connexion à TASKIVOO':p==='compte'&&role==='provider'?'Mon profil':items.find(i=>i[0]===p)?.[1]||'';for(const n of nodes(p)){if(n.tagName==='DETAILS'&&!n.hidden)n.open=true;}if(p==='admin'){const a=document.getElementById('tv-admin');document.getElementById('bloc-connexion').open=true;if(a&&!a.hidden){a.open=true;requestAnimationFrame(()=>a.scrollIntoView({block:'start'}));return;}}if(scroll)window.scrollTo(0,0);}
 window.tvOpenTarget=id=>{const e=document.getElementById(id);if(!e||e.closest('[hidden]')){go('compte');return;}const root=e.closest('[data-tv-page]');if(root){go(root.dataset.tvPage);if(e.tagName==='DETAILS')e.open=true;}};
 toggle.onclick=()=>{nav.hidden=!nav.hidden;toggle.setAttribute('aria-expanded',String(!nav.hidden));};document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();toggle.focus();}});
@@ -2749,6 +2749,16 @@ window.tvRequestDetails = (card,item) => {
  const fields = [['Code postal',item.postal_code],['Date souhaitée',item.desired_date ? item.desired_date.split('-').reverse().join('/') : null],['Budget',item.budget == null ? null : Number(item.budget).toFixed(2).replace('.',',')+' €']];
  for(const [label,value] of fields){if(value == null || value === '') continue; const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label;p.append(b,document.createTextNode(' : '+value));card.append(p);}
 };
+</script>
+<style id="tv-modern-menu">
+#tv-nav{position:fixed;top:var(--tv-header-height,80px);right:max(12px,calc((100vw - 1120px)/2));left:auto;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - var(--tv-header-height,80px) - 16px);margin:0;padding:14px;grid-template-columns:1fr;gap:6px;border-radius:18px;box-shadow:0 18px 60px #142c4238;overscroll-behavior:contain}
+#tv-nav button{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px;background:white;border-color:transparent;border-radius:10px;font-size:15px;line-height:1.35}
+#tv-nav button:hover{background:#f0f7f4}#tv-nav button[aria-current=page]{background:#e5f7ef;color:#075b45;border-color:#b9dfcd}
+#tv-nav button::before{content:attr(data-menu-icon);width:25px;flex:none;text-align:center;font-size:19px}#tv-nav button::after{content:'›';margin-left:auto;color:#718096;font-size:21px}
+#tv-toggle[aria-expanded=true]{background:#08765b}#tv-menu-shade{position:fixed;inset:var(--tv-header-height,80px) 0 0;background:#142c4240;z-index:28}
+</style>
+<script id="tv-modern-menu-script">
+(()=>{const nav=document.getElementById('tv-nav'),toggle=document.getElementById('tv-toggle'),header=document.querySelector('header');if(!nav||!toggle||!header)return;const shade=document.createElement('div');shade.id='tv-menu-shade';shade.hidden=true;nav.before(shade);const size=()=>document.documentElement.style.setProperty('--tv-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');size();if(window.ResizeObserver)new ResizeObserver(size).observe(header);window.addEventListener('resize',size);shade.onclick=()=>{if(!nav.hidden)toggle.click();};const sync=()=>{shade.hidden=nav.hidden;};new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['hidden']});sync();})();
 </script>
 </body>
 </html>
