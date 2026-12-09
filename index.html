@@ -2480,13 +2480,25 @@ async function loadCases(){
 }
 caseLoad.onclick=loadCases;
 
-function reset(){clearCases();clearDashboard();manual.hidden=true;secret.value='';tools.hidden=true;mfa.hidden=true;img.hidden=true;img.removeAttribute('src');form.reset();factor=null;msg.textContent='';start.disabled=false;}
+const mod=document.createElement('section');
+mod.innerHTML=`<h3>Modération des comptes / Accountmoderatie</h3><form><label>UUID du compte / Account-ID<input name="target" required pattern="[0-9a-fA-F-]{36}"></label><label>Action / Actie<select name="action"><option value="warning">Avertir / Waarschuwen</option><option value="suspension">Suspendre / Schorsen</option><option value="blocking">Bloquer / Blokkeren</option><option value="reactivation">Réactiver / Heractiveren</option></select></label><label data-until hidden>Fin de suspension / Einde schorsing<input name="until" type="datetime-local"></label><label>Motif / Reden<textarea name="reason" minlength="5" maxlength="2000" required></textarea></label><button>Enregistrer / Opslaan</button></form><button type="button" data-load>Actualiser les sanctions / Sancties vernieuwen</button><p role="status" aria-live="polite"></p><div data-list></div>`;
+tools.append(mod);
+const mf=mod.querySelector('form'), ms=mod.querySelector('[role=status]'), ml=mod.querySelector('[data-list]'), mb=mod.querySelector('[data-load]');
+let mg=0;
+function clearModeration(){mg++;mf.reset();syncModeration();ml.replaceChildren();ms.textContent='';}
+function syncModeration(){const active=mf.elements.action.value==='suspension';mod.querySelector('[data-until]').hidden=!active;mf.elements.until.required=active;}
+mf.elements.action.onchange=syncModeration;syncModeration();
+async function loadModeration(){const g=++mg,v=version;ml.replaceChildren();mb.disabled=true;try{if(!uid||tools.hidden||!await allowed())throw Error('Accès refusé / Toegang geweigerd');if(g!==mg||v!==version||tools.hidden)return;const {data,error}=await c.rpc('taskivoo_admin_moderation_list');if(error)throw error;if(g!==mg||v!==version||tools.hidden)return;for(const r of data||[]){const card=document.createElement('article');card.className='service';for(const s of [r.full_name||r.user_id,r.user_id,r.status,r.reason,r.suspended_until||'']){const p=document.createElement('p');p.textContent=s;card.append(p);}const b=document.createElement('button');b.type='button';b.textContent='Sélectionner / Selecteren';b.onclick=()=>{mf.elements.target.value=r.user_id;};card.append(b);const history=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Historique / Geschiedenis';history.append(summary);for(const h of r.history||[]){const p=document.createElement('p');p.textContent=[h.created_at,h.action,h.reason].join(' — ');history.append(p);}card.append(history);ml.append(card);}ms.textContent=(data||[]).length+' compte(s) / account(s)';}catch(e){if(g===mg&&v===version)ms.textContent=e.message;}finally{mb.disabled=false;}}
+mb.onclick=loadModeration;
+mf.onsubmit=async e=>{e.preventDefault();const v=version,g=mg,b=mf.querySelector('button');if(!uid||tools.hidden||b.disabled)return;const target=mf.elements.target.value.trim(),action=mf.elements.action.value,reason=mf.elements.reason.value.trim();let until=null;if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target)||reason.length<5){ms.textContent='UUID ou motif invalide / Ongeldige ID of reden';return;}if(action==='suspension'){const d=new Date(mf.elements.until.value);if(!Number.isFinite(+d)||+d<=Date.now()){ms.textContent='Date future obligatoire / Datum in de toekomst vereist';return;}until=d.toISOString();}if(!confirm(action+' : '+target+' ?'))return;b.disabled=true;try{if(!await allowed()||v!==version||g!==mg||tools.hidden)throw Error('Accès refusé');const {error}=await c.rpc('taskivoo_admin_sanction',{p_user_id:target,p_action:action,p_reason:reason,p_until:until});if(error)throw error;if(v===version&&g===mg){mf.reset();syncModeration();await loadModeration();}}catch(e){if(v===version&&g===mg)ms.textContent=e.message;}finally{b.disabled=false;}};
+
+function reset(){clearModeration();clearCases();clearDashboard();manual.hidden=true;secret.value='';tools.hidden=true;mfa.hidden=true;img.hidden=true;img.removeAttribute('src');form.reset();factor=null;msg.textContent='';start.disabled=false;}
 let eligible=false, checkVersion=0;
 panel.hidden=true;
 c.auth.onAuthStateChange((e,s)=>{
  const id=s?.user.id||null;
  if(id!==uid||e==='SIGNED_OUT'){uid=id;version++;reset();panel.open=false;}
- const check=++checkVersion; eligible=false; panel.hidden=true; clearCases(); clearDashboard();
+ const check=++checkVersion; eligible=false; panel.hidden=true; clearModeration(); clearCases(); clearDashboard();
  if(!id)return;
  setTimeout(async()=>{
   try{const {data,error}=await c.rpc('taskivoo_admin_eligible');
