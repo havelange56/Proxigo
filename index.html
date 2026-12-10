@@ -178,6 +178,7 @@ window.tvPrivateAddressShow=(c,card,type,id,valid)=>{
             <option value="professionnel">Professionnel indépendant</option>
           </select>
         </label></p>
+        <p><a href="#tv-privacy" data-tv-privacy>Politique de confidentialité / Privacyverklaring</a></p>
         <button type="submit" class="button">M’inscrire</button>
         <p role="status"></p>
       </form>
@@ -2052,7 +2053,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 })();
 </script>
-<footer class="site-footer">Taskivoo · Les services de proximité en Belgique</footer>
+<footer class="site-footer">Taskivoo · Les services de proximité en Belgique · <a href="#tv-privacy" data-tv-privacy>Politique de confidentialité / Privacyverklaring</a></footer>
 <script>
 (() => {
  const client = window.proxiGoClient;
@@ -2784,5 +2785,30 @@ window.tvRequestDetails = (card,item) => {
 window.tvPreRegister=function(role){window.tvOpenTarget('bloc-inscription');const d=document.getElementById('bloc-inscription');if(d&&!d.hidden){d.open=true;const select=d.querySelector('[name=account_type]');if(select){select.value=role;select.dispatchEvent(new Event('change'));}d.scrollIntoView({block:'start'});}};
 </script>
 <style>body #tv-nav [data-menu-page]:not([data-menu-page=accueil]):not([data-menu-page=tarifs]):not([data-menu-page=compte]):not([data-menu-page=admin]){display:none!important}</style>
+<style>#tv-privacy{max-width:680px;width:calc(100% - 32px);max-height:85vh;overflow:auto;border:1px solid #ccc;border-radius:12px;padding:20px;background:white;color:#222}#tv-privacy::backdrop{background:#0008}#tv-privacy p{line-height:1.5}#tv-privacy [hidden]{display:none!important}</style>
+<dialog id="tv-privacy" aria-label="Confidentialité / Privacy">
+<button type="button" id="tv-privacy-close">Fermer / Sluiten</button>
+<section lang="fr" id="tv-privacy-fr">
+<h2>Politique de confidentialité — Préinscriptions TASKIVOO</h2>
+<p>Responsable du traitement : Robin Havelange, TASKIVOO, Sinte Apoloniastraat 2, 9300 Aalst, Belgique. BCE : 0772.685.865 — TVA : BE 0772.685.865. Contact : <a href="mailto:havelange56@yahoo.com">havelange56@yahoo.com</a>.</p>
+<p><strong>Données et finalités.</strong> Nous utilisons votre adresse e-mail, vos informations de connexion, votre date de naissance, votre type de compte et, pour les prestataires, votre statut afin de créer et sécuriser votre compte, vérifier votre âge et préparer votre accès au service. Les informations de profil, compétences et tarifs que vous choisissez de publier peuvent être visibles par les autres utilisateurs. Ne publiez pas de coordonnées privées. Aucun paiement ni abonnement payant pendant le prélancement. Ne transmettez pas de pièce d’identité ou de données bancaires pour une simple préinscription.</p>
+<p><strong>Bases juridiques.</strong> La création et la gestion du compte reposent sur les mesures précontractuelles demandées par vous ou l’exécution du service. La sécurité et la prévention des abus reposent sur notre intérêt légitime. Les obligations légales applicables constituent une base distincte. Les messages publicitaires nécessitent une base juridique appropriée ; la préinscription ne vaut pas consentement publicitaire.</p>
+<p><strong>Destinataires.</strong> Les personnes autorisées et les fournisseurs techniques nécessaires au fonctionnement du site, notamment GitHub Pages et Supabase, peuvent traiter les données nécessaires à leurs missions. Les autorités compétentes peuvent recevoir des données lorsque la loi l’exige.</p>
+<p><strong>Conservation.</strong> Les données sont conservées pendant la durée nécessaire à la gestion du compte et du prélancement, puis supprimées ou anonymisées lorsqu’elles ne sont plus nécessaires, sous réserve des obligations légales et de la défense de droits.</p>
+<p><strong>Vos droits.</strong> Vous pouvez demander l’accès, la rectification, l’effacement, la limitation, la portabilité lorsque applicable, et vous opposer aux traitements fondés sur l’intérêt légitime. Vous pouvez retirer un consentement éventuel à tout moment. Contactez-nous par e-mail. Vous pouvez introduire une plainte auprès de l’<a href="https://www.autoriteprotectiondonnees.be/">Autorité de protection des données</a>.</p>
+<p>Les champs obligatoires sont nécessaires à la création du compte ; sans eux, la préinscription ne peut pas être finalisée.</p>
+</section>
+<section lang="nl" id="tv-privacy-nl" hidden>
+<h2>Privacyverklaring — TASKIVOO-voorinschrijvingen</h2>
+<p>Verwerkingsverantwoordelijke: Robin Havelange, TASKIVOO, Sinte Apoloniastraat 2, 9300 Aalst, België. KBO: 0772.685.865 — btw: BE 0772.685.865. Contact: <a href="mailto:havelange56@yahoo.com">havelange56@yahoo.com</a>.</p>
+<p><strong>Gegevens en doeleinden.</strong> Wij gebruiken uw e-mailadres, inloggegevens, geboortedatum, accounttype en, voor dienstverleners, uw statuut om uw account aan te maken en te beveiligen, uw leeftijd te controleren en uw toegang tot de dienst voor te bereiden. Profielgegevens, vaardigheden en tarieven die u zelf publiceert, kunnen zichtbaar zijn voor andere gebruikers. Publiceer geen privécontactgegevens. Tijdens de voorinschrijving zijn er geen betalingen of betaalde abonnementen. Verstrek geen identiteitsdocumenten of bankgegevens voor een gewone voorinschrijving.</p>
+<p><strong>Rechtsgronden.</strong> Het aanmaken en beheren van uw account berust op door u gevraagde precontractuele maatregelen of de uitvoering van de dienst. Beveiliging en misbruikpreventie berusten op ons gerechtvaardigd belang. Toepasselijke wettelijke verplichtingen vormen een afzonderlijke rechtsgrond. Reclameberichten vereisen een passende rechtsgrond; voorinschrijving geldt niet als toestemming voor reclame.</p>
+<p><strong>Ontvangers.</strong> Bevoegde personen en noodzakelijke technische dienstverleners, waaronder GitHub Pages en Supabase, kunnen de voor hun taken noodzakelijke gegevens verwerken. Bevoegde overheden kunnen gegevens ontvangen wanneer de wet dit vereist.</p>
+<p><strong>Bewaring.</strong> Gegevens worden bewaard zolang nodig voor het accountbeheer en de voorinschrijving, en daarna verwijderd of geanonimiseerd wanneer zij niet meer nodig zijn, behoudens wettelijke verplichtingen en de verdediging van rechten.</p>
+<p><strong>Uw rechten.</strong> U kunt inzage, rectificatie, wissing, beperking en, indien van toepassing, overdraagbaarheid vragen en bezwaar maken tegen verwerking op grond van gerechtvaardigd belang. Eventuele toestemming kunt u altijd intrekken. Neem per e-mail contact met ons op. U kunt een klacht indienen bij de <a href="https://www.gegevensbeschermingsautoriteit.be/">Gegevensbeschermingsautoriteit</a>.</p>
+<p>Verplichte velden zijn nodig om het account aan te maken; zonder deze gegevens kan de voorinschrijving niet worden voltooid.</p>
+</section></dialog>
+<script>(()=>{const d=document.getElementById('tv-privacy');document.addEventListener('click',e=>{if(!e.target.closest('[data-tv-privacy]'))return;e.preventDefault();let nl=false;try{nl=localStorage.getItem('taskivoo-language')==='nl'}catch(_){}document.getElementById('tv-privacy-fr').hidden=nl;document.getElementById('tv-privacy-nl').hidden=!nl;if(!d.open)d.showModal();});document.getElementById('tv-privacy-close').addEventListener('click',()=>d.close());})();</script>
+
 </body>
 </html>
