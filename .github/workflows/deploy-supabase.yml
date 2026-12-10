@@ -29,4 +29,4 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           FUNCTION_NAME: ${{ inputs.function_name }}
         run: |
-          supabase functions deploy "$FUNCTION_NAME" --project-ref xxqobojmdmxihpwcjnkw
+          supabase functions deploy "$FUNCTION_NAME" --project-ref xxqobojmdmxihpwcjnkw --yes
