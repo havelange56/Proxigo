@@ -9,6 +9,8 @@ on:
         type: choice
         options:
           - stripe-setup-payment
+          - stripe-checkout
+          - stripe-webhook
 
 permissions:
   contents: read
