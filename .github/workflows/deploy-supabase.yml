@@ -31,4 +31,8 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           FUNCTION_NAME: ${{ inputs.function_name }}
         run: |
-          supabase functions deploy "$FUNCTION_NAME" --project-ref xxqobojmdmxihpwcjnkw --yes
+          if [ "$FUNCTION_NAME" = "stripe-webhook-" ]; then
+            supabase functions deploy "$FUNCTION_NAME" --project-ref xxqobojmdmxihpwcjnkw --no-verify-jwt --yes
+          else
+            supabase functions deploy "$FUNCTION_NAME" --project-ref xxqobojmdmxihpwcjnkw --yes
+          fi
