@@ -10,7 +10,7 @@ on:
         options:
           - stripe-setup-payment
           - stripe-checkout
-          - stripe-webhook
+          - stripe-webhook-
 
 permissions:
   contents: read
