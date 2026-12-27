@@ -1,7 +1,13 @@
 {
   "expo": {
-    "name": "taskivoo-mobile-v1",
-    "slug": "snack-6d0dc052-51f6-4d0e-be4c-7dbddd36a18b",
+    "name": "TASKIVOO",
+"slug": "taskivoo",
+"owner": "havelange",
+"extra": {
+  "eas": {
+    "projectId": "a6b43862-8f7e-4f11-a2d7-55cd2b5b99a0"
+  }
+},
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
