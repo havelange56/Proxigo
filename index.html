@@ -2570,7 +2570,7 @@ const c=window.proxiGoClient, nav=document.getElementById('tv-nav'), toggle=docu
 let page='accueil',uid=null,role=null,version=0,recovery=false;
 const items=[['accueil','Accueil'],['tarifs','Tarifs et abonnements'],['annuaire','Trouver un prestataire'],['demande','Publier une demande','client'],['missions','Trouver des missions','provider'],['recues','Mes offres reçues','client'],['envoyees','Mes offres envoyées','provider'],['reservations','Mes réservations','auth'],['messages','Messagerie et réservations classiques','auth'],['revenus','Mes revenus annuels','provider'],['paiements','Mes paiements','provider'],['abonnements','Mes abonnements','client'],['compte','Mon compte'],['admin','Administration','auth']];
 const nodes=p=>[...document.querySelectorAll('[data-tv-page="'+p+'"]')];
-function allowed(p){if(!['accueil','tarifs','compte','admin'].includes(p))return false;const item=items.find(i=>i[0]===p);if(!item)return false;if(p==='annuaire'&&uid&&role!=='client')return false;if(p==='admin')return !!uid&&!!document.getElementById('tv-admin')&&!document.getElementById('tv-admin').hidden;if(p==='demande'&&!uid)return true;if(item[2]==='auth'&&!uid)return false;if(item[2]&&item[2]!=='auth'&&item[2]!==role)return false;return nodes(p).some(n=>!n.hidden);}
+function allowed(p){const item=items.find(i=>i[0]===p);if(!item)return false;if(p==='annuaire'&&uid&&role!=='client')return false;if(p==='admin')return !!uid&&!!document.getElementById('tv-admin')&&!document.getElementById('tv-admin').hidden;if(p==='demande'&&!uid)return true;if(item[2]==='auth'&&!uid)return false;if(item[2]&&item[2]!=='auth'&&item[2]!==role)return false;return nodes(p).some(n=>!n.hidden);}
 function close(){nav.hidden=true;toggle.setAttribute('aria-expanded','false');}
 function sync(){document.querySelectorAll('[data-tv-page]').forEach(n=>n.classList.toggle('tv-off',n.dataset.tvPage!==(page==='admin'?'compte':page)));}
 function render(){
@@ -2793,7 +2793,7 @@ window.tvRequestDetails = (card,item) => {
 <script>
 window.tvPreRegister=function(role){window.tvOpenTarget('bloc-inscription');const d=document.getElementById('bloc-inscription');if(d&&!d.hidden){d.open=true;const select=d.querySelector('[name=account_type]');if(select){select.value=role;select.dispatchEvent(new Event('change'));}d.scrollIntoView({block:'start'});}};
 </script>
-<style>body #tv-nav [data-menu-page]:not([data-menu-page=accueil]):not([data-menu-page=tarifs]):not([data-menu-page=compte]):not([data-menu-page=admin]){display:none!important}</style>
+
 <style>#tv-privacy{max-width:680px;width:calc(100% - 32px);max-height:85vh;overflow:auto;border:1px solid #ccc;border-radius:12px;padding:20px;background:white;color:#222}#tv-privacy::backdrop{background:#0008}#tv-privacy p{line-height:1.5}#tv-privacy [hidden]{display:none!important}</style>
 <dialog id="tv-privacy" aria-label="Confidentialité / Privacy">
 <button type="button" id="tv-privacy-close">Fermer / Sluiten</button>
