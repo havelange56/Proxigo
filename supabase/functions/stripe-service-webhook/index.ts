@@ -14,7 +14,8 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const key = Deno.env.get("STRIPE_SECRET_KEY");
+    const rawKey = Deno.env.get("STRIPE_SECRET_KEY");
+    const key = rawKey?.trim();
     const secret = Deno.env.get(
       "STRIPE_SERVICE_WEBHOOK_SECRET"
     );
@@ -25,6 +26,13 @@ Deno.serve(async (req) => {
     ) {
       console.error("TASKIVOO_TEST_CONFIG", JSON.stringify({
         stripe_key_present: Boolean(key),
+        stripe_key_whitespace_removed: rawKey !== key,
+        stripe_key_is_publishable: Boolean(key?.startsWith("pk_")),
+        stripe_key_is_live: Boolean(key?.startsWith("sk_live_")),
+        stripe_key_is_restricted: Boolean(key?.startsWith("rk_")),
+        stripe_key_is_webhook: Boolean(key?.startsWith("whsec_")),
+        stripe_key_is_name: key === "STRIPE_SECRET_KEY",
+        stripe_key_is_masked: Boolean(key && /[•*…]/.test(key)),
         stripe_key_test_prefix: Boolean(key?.startsWith("sk_test_")),
         webhook_secret_present: Boolean(secret),
         webhook_secret_prefix_valid: Boolean(secret?.startsWith("whsec_"))
