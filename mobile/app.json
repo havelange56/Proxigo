@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "taskivoo-mobile-v1",
+    "slug": "snack-6d0dc052-51f6-4d0e-be4c-7dbddd36a18b",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "description": "Application mobile belge TASKIVOO pour iPhone et Android. Version de test bilingue FR/NL."
+  }
+}
